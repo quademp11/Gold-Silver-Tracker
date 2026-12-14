@@ -12,12 +12,13 @@ import com.quademp11.goldsilvertracker.data.repository.PortfolioRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * Holds the dashboard state. Today the repositories have no data source, so the
- * rates become "Unavailable". The screen already handles loading and error too.
+ * Holds the dashboard state. Rates stay unavailable because no price source is
+ * connected. Holdings and total invested come from the saved purchases.
  */
 class DashboardViewModel(
     private val priceRepository: MetalPriceRepository = NoPriceSourceRepository(),
@@ -28,6 +29,7 @@ class DashboardViewModel(
     val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
 
     init {
+        observePortfolio()
         refresh()
     }
 
@@ -37,8 +39,7 @@ class DashboardViewModel(
             it.copy(
                 market = market,
                 gold = MetalQuoteUiState.Loading,
-                silver = MetalQuoteUiState.Loading,
-                portfolio = it.portfolio.copy(isLoading = true)
+                silver = MetalQuoteUiState.Loading
             )
         }
         loadRates()
@@ -60,12 +61,37 @@ class DashboardViewModel(
             it.copy(
                 isRefreshing = true,
                 gold = MetalQuoteUiState.Loading,
-                silver = MetalQuoteUiState.Loading,
-                portfolio = it.portfolio.copy(isLoading = true)
+                silver = MetalQuoteUiState.Loading
             )
         }
         loadRates()
-        loadPortfolio()
+    }
+
+    private fun observePortfolio() {
+        viewModelScope.launch {
+            portfolioRepository.observeSummary()
+                .catch {
+                    _uiState.update { state ->
+                        state.copy(
+                            portfolio = state.portfolio.copy(
+                                isLoading = false,
+                                hasError = true
+                            )
+                        )
+                    }
+                }
+                .collect { summary ->
+                    _uiState.update { state ->
+                        state.copy(
+                            portfolio = PortfolioUiState(
+                                isLoading = false,
+                                summary = summary,
+                                hasError = false
+                            )
+                        )
+                    }
+                }
+        }
     }
 
     private fun loadRates() {
@@ -88,21 +114,6 @@ class DashboardViewModel(
                         silver = prices.quoteFor(MetalType.SILVER)
                     )
                 }
-            }
-        }
-    }
-
-    private fun loadPortfolio() {
-        viewModelScope.launch {
-            val result = runCatching { portfolioRepository.getSummary() }
-            _uiState.update { state ->
-                state.copy(
-                    portfolio = PortfolioUiState(
-                        isLoading = false,
-                        summary = result.getOrNull(),
-                        hasError = result.isFailure
-                    )
-                )
             }
         }
     }

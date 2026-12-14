@@ -13,7 +13,7 @@ sealed interface MetalQuoteUiState {
 }
 
 data class PortfolioUiState(
-    val isLoading: Boolean = false,
+    val isLoading: Boolean = true,
     val summary: PortfolioSummary? = null,
     val hasError: Boolean = false
 )

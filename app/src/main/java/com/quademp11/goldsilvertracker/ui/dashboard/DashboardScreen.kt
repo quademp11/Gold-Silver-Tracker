@@ -31,6 +31,7 @@ import com.quademp11.goldsilvertracker.data.model.MetalType
 import com.quademp11.goldsilvertracker.ui.components.MarketSelector
 import com.quademp11.goldsilvertracker.ui.components.SectionHeader
 import com.quademp11.goldsilvertracker.ui.dashboard.components.DashboardHeader
+import com.quademp11.goldsilvertracker.ui.dashboard.components.HoldingsSection
 import com.quademp11.goldsilvertracker.ui.dashboard.components.MetalPriceCard
 import com.quademp11.goldsilvertracker.ui.dashboard.components.PortfolioOverviewCard
 import com.quademp11.goldsilvertracker.ui.theme.GoldSilverTrackerTheme
@@ -83,6 +84,12 @@ fun DashboardScreen(
                 PortfolioOverviewCard(
                     portfolio = uiState.portfolio,
                     currencyCode = uiState.currencyCode
+                )
+
+                Spacer(modifier = Modifier.height(18.dp))
+                HoldingsSection(
+                    summary = uiState.portfolio.summary,
+                    isLoading = uiState.portfolio.isLoading
                 )
 
                 Spacer(modifier = Modifier.height(24.dp))

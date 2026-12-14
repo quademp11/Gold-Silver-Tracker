@@ -1,51 +1,61 @@
 # Project Status
 
-Last updated: Phase 1 — Home Dashboard UI.
+Last updated: Phase 2 — Portfolio, Holdings and Purchase Transactions.
 
-## Phase 1 — Home Dashboard UI (done)
+## Done
 
-What is in the app:
+### Phase 1 — Home Dashboard UI
 
-- App header with the Gold & Silver Tracker brand mark and a refresh action.
-- Portfolio overview card with current value, total investment, profit/loss,
-  profit/loss percentage and the market currency.
-- Market selector for **Pakistan Local Market** (PKR) and
-  **International Market** (USD).
-- Gold and silver rate cards, one per metal. Each card shows price per gram,
-  price per tola, daily percentage change and the last updated time.
-- Bottom navigation with five sections: Dashboard, Portfolio, Transactions,
-  Alerts, Settings.
-- The last four sections are placeholders for Phase 2. They say so on screen.
-- Responsive layout: metal cards sit side by side from 600dp width and stack on
-  phones. Content is capped at 880dp on large screens.
-- Loading, unavailable and error states for rates and portfolio figures.
+- Branded header, portfolio overview card, market selector.
+- Gold and silver rate cards with loading, unavailable and error states.
+- Five-section bottom navigation.
+
+### Phase 2 — Portfolio and Transactions
+
+- Room database (`gold_silver_tracker.db`) with one entity, `purchases`.
+- DAO with add, update, delete, read by id and observe all (newest first).
+- Purchase form with metal, quantity, unit, gold purity, custom purity,
+  purchase rate, rate unit, currency, purchase date, fees and notes.
+- Add, view, edit and delete purchases. Records persist across app restarts.
+- All weights stored in grams. Conversion constants:
+  - 1 tola = 11.6638038 g
+  - 1 troy ounce = 31.1034768 g
+- Portfolio screen: total invested per currency, gross and fine grams, tola and
+  troy ounce equivalents, purchase count.
+- Transactions screen: list, edit, delete with confirmation.
+- Dashboard holdings card reads gold and silver grams from the database.
 
 ## Data and honesty rules
 
 - No price API is connected.
-- No price, change or portfolio figure is invented.
-- Missing values show "Rate unavailable" or a dash (—), never a number.
-- `NoPriceSourceRepository` and `NoHoldingsPortfolioRepository` return no data
-  on purpose. A real source replaces them later.
+- No price, change, market value or profit/loss is invented.
+- Missing values show "Rate unavailable" or a dash (—).
+- Costs are only the values the user entered, plus the fees they entered.
+- Market value and profit/loss stay out until a price source exists (Phase 3).
 
 ## Architecture
 
-MVVM, one way data flow:
+MVVM with one-way data flow:
 
 ```
-Compose screen  ->  ViewModel  ->  StateFlow<DashboardUiState>
-                        |
-                        v
-                 repository interfaces (no data yet)
+Compose screen -> ViewModel -> StateFlow<UiState>
+                       |
+                       v
+            repository interfaces
+                       |
+                       v
+        Room database (purchases table)
 ```
 
-- `ui/dashboard` holds the dashboard screen, ViewModel and UI state.
-- `ui/components` holds reusable pieces: card, section header, value row, change
-  badge, market selector, skeleton and placeholder screen.
-- `ui/navigation` holds the destinations, bottom bar and navigation host.
-- `ui/format` holds `PriceFormatter` (money, percent, timestamp, tola weight).
-- `data/model` and `data/repository` hold models and repository contracts.
-- `ui/theme` holds the colour scheme, typography and UI test tags.
+- `AppContainer` owns the database and repositories. `GoldSilverApplication`
+  exposes one container for the app.
+- `data/local` holds `PurchaseEntity`, `PurchaseDao` and `AppDatabase`.
+- `data/repository` holds `PurchaseRepository`, `PortfolioRepository` and the
+  still-empty price repository.
+- `domain` holds `UnitConverter`, `PurchaseValidator` and the portfolio totals
+  mapper. These are plain Kotlin, so they are unit tested without Android.
+- `ui/*` holds stateless screens and their ViewModels.
+- Schema export is enabled. The version 1 schema is in `app/schemas/`.
 
 ## Build
 
@@ -63,9 +73,13 @@ Unit tests (JVM):
 ./gradlew :app:testDebugUnitTest
 ```
 
-- `PriceFormatterTest` — amounts, percentages, timestamps, tola weight.
-- `DashboardUiStateTest` — currency per market, initial state.
-- `DashboardViewModelTest` — unavailable, error and market change behaviour.
+- `UnitConverterTest` (6) — tola, troy ounce, round trip, rounding.
+- `PurchaseValidatorTest` (12) — grams, tola and troy ounce purchases, karat and
+  custom purity, fees, every validation rule.
+- `PortfolioSummaryMapperTest` (3) — gold and silver totals, per-currency costs.
+- `PurchaseDaoTest` (5) — insert, read, sort, update, delete (Robolectric).
+- `PriceFormatterTest` (9) — amounts, per-currency costs, grams, percent, dates.
+- `DashboardUiStateTest` (4), `DashboardViewModelTest` (4).
 
 UI tests (Compose, need a device or emulator):
 
@@ -73,20 +87,24 @@ UI tests (Compose, need a device or emulator):
 ./gradlew :app:connectedDebugAndroidTest
 ```
 
-- `DashboardScreenTest` — header, portfolio placeholders, unavailable rates,
-  market selection, error and retry, loading.
-- `AppNavigationTest` — five bottom bar items, navigation to Portfolio and back.
+`DashboardScreenTest` and `AppNavigationTest` cover the dashboard and bottom bar.
 
 ## Continuous integration
 
-GitHub Actions runs on every push to `main` and every pull request to `main`:
-builds the debug APK, runs unit tests and uploads the APK as an artifact.
-See `.github/workflows/android-ci.yml`.
+GitHub Actions (`.github/workflows/android-ci.yml`) runs on every push to
+`main` and every pull request to `main`: builds the debug APK, runs unit tests
+and uploads the APK as an artifact.
+
+## Known limits
+
+- No price source, so no market value, profit/loss or daily change.
+- Portfolio screen does not yet group holdings per purchase; the Transactions
+  screen lists every purchase.
+- No migration path yet. The database is version 1, so future schema changes
+  need a migration.
+- No import or export of purchase records.
 
 ## Next phases
 
-1. Phase 2 — Portfolio and Transactions: holdings, purchases, sales and real
-   totals.
-2. Phase 3 — Price source: live rates for both markets, with caching and error
-   handling.
-3. Phase 4 — Alerts and Settings, plus charts.
+1. Phase 3 — price source for both markets, market value and profit/loss.
+2. Phase 4 — alerts, settings and charts.

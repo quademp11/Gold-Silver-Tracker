@@ -30,6 +30,25 @@ class PriceFormatterTest {
     }
 
     @Test
+    fun `costs are grouped per currency`() {
+        assertEquals(
+            "PKR 1,500.00 \u00b7 USD 25.00",
+            PriceFormatter.formatCostByCurrency(
+                mapOf("USD" to 25.0, "PKR" to 1500.0),
+                Locale.US
+            )
+        )
+        assertEquals("\u2014", PriceFormatter.formatCostByCurrency(emptyMap(), Locale.US))
+        assertEquals("\u2014", PriceFormatter.formatCostByCurrency(mapOf("PKR" to 0.0), Locale.US))
+    }
+
+    @Test
+    fun `grams keep three decimals`() {
+        assertEquals("11.664 g", PriceFormatter.formatGrams(11.6638, 3, Locale.US))
+        assertEquals("\u2014", PriceFormatter.formatGrams(null, 3, Locale.US))
+    }
+
+    @Test
     fun `missing timestamp stays null`() {
         assertNull(PriceFormatter.formatTimestamp(null, Locale.US, TimeZone.getTimeZone("UTC")))
     }

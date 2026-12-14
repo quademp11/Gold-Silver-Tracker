@@ -1,13 +1,20 @@
 package com.quademp11.goldsilvertracker.data.model
 
 /**
- * Aggregated portfolio figures. All values are optional and stay null until the
- * user adds holdings in a later phase.
+ * Totals built from saved purchases. Grams are gross weights; fine grams are
+ * purity adjusted. Costs are grouped by currency because PKR and USD cannot be
+ * added together. Market value and profit/loss stay out of this model on
+ * purpose: they need a price source.
  */
 data class PortfolioSummary(
-    val totalInvestment: Double? = null,
-    val currentValue: Double? = null,
-    val profitLoss: Double? = null,
-    val profitLossPercent: Double? = null,
-    val currencyCode: String? = null
-)
+    val goldGrams: Double = 0.0,
+    val goldFineGrams: Double = 0.0,
+    val silverGrams: Double = 0.0,
+    val silverFineGrams: Double = 0.0,
+    val purchaseCount: Int = 0,
+    val costByCurrency: Map<String, Double> = emptyMap()
+) {
+    val hasHoldings: Boolean get() = purchaseCount > 0
+
+    fun costFor(currencyCode: String): Double = costByCurrency[currencyCode] ?: 0.0
+}

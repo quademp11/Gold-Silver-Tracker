@@ -21,13 +21,18 @@ fun AppRoot() {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: AppDestination.DASHBOARD.route
+    val selectedRoute = if (currentRoute.startsWith("purchase")) {
+        AppDestination.TRANSACTIONS.route
+    } else {
+        currentRoute
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets.safeDrawing,
         bottomBar = {
             AppBottomBar(
-                currentRoute = currentRoute,
+                currentRoute = selectedRoute,
                 onNavigate = { destination ->
                     navController.navigate(destination.route) {
                         popUpTo(navController.graph.findStartDestination().id) {

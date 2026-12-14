@@ -12,8 +12,17 @@
     <string name="portfolio_total_investment">Total investment</string>
     <string name="portfolio_profit_loss">Profit / Loss</string>
     <string name="portfolio_profit_loss_percent">Profit / Loss %</string>
-    <string name="portfolio_empty_note">No holdings yet. Portfolio figures appear after you add holdings in a later phase.</string>
+    <string name="portfolio_empty_note">No holdings yet. Add a purchase in Transactions to see totals.</string>
+    <string name="portfolio_market_value_note">Market value and profit/loss need a price source.</string>
     <string name="portfolio_error">Portfolio figures could not be loaded right now.</string>
+
+    <!-- Holdings -->
+    <string name="holdings_title">Holdings</string>
+    <string name="holdings_count">%1$d purchases</string>
+    <string name="holdings_none">No purchases</string>
+    <string name="holdings_note">Totals from your saved purchases.</string>
+    <string name="holdings_empty_note">No purchases yet. Add one in Transactions.</string>
+    <string name="holdings_in_tola">tola</string>
 
     <!-- Market selector -->
     <string name="market_section_title">MARKET</string>
@@ -43,12 +52,78 @@
     <string name="nav_alerts">Alerts</string>
     <string name="nav_settings">Settings</string>
 
-    <!-- Later-phase screens -->
-    <string name="phase_two_label">Phase 2</string>
+    <!-- Portfolio screen -->
     <string name="portfolio_title">Portfolio</string>
-    <string name="portfolio_placeholder">Your holdings, total investment and profit or loss will appear here.</string>
+    <string name="portfolio_subtitle">Holdings built from your purchase records.</string>
+    <string name="portfolio_total_invested">Total invested</string>
+    <string name="portfolio_gross_weight">Gross weight</string>
+    <string name="portfolio_fine_weight">Fine weight</string>
+    <string name="portfolio_tola_weight">Tola</string>
+    <string name="portfolio_troy_weight">Troy ounce</string>
+    <string name="portfolio_loading">Loading portfolio…</string>
+    <string name="portfolio_load_error">Could not load your portfolio.</string>
+    <string name="portfolio_empty_title">No holdings yet</string>
+    <string name="portfolio_empty_body">Add your first gold or silver purchase to build your portfolio.</string>
+    <string name="portfolio_add_purchase">Add purchase</string>
+
+    <!-- Transactions screen -->
     <string name="transactions_title">Transactions</string>
-    <string name="transactions_placeholder">Your gold and silver purchase and sale records will appear here.</string>
+    <string name="transactions_subtitle">Every saved purchase, newest first.</string>
+    <string name="transactions_add">Add purchase</string>
+    <string name="transactions_empty_title">No transactions yet</string>
+    <string name="transactions_empty_body">Your gold and silver purchases will appear here.</string>
+    <string name="transactions_empty_action">Add your first purchase</string>
+    <string name="transactions_loading">Loading transactions…</string>
+    <string name="transactions_load_error">Could not load transactions.</string>
+    <string name="transaction_delete_title">Delete this purchase?</string>
+    <string name="transaction_delete_body">This purchase will be removed permanently. Your other records stay.</string>
+    <string name="transaction_edit">Edit purchase</string>
+    <string name="transaction_delete">Delete purchase</string>
+
+    <!-- Purchase form -->
+    <string name="purchase_add_title">Add purchase</string>
+    <string name="purchase_edit_title">Edit purchase</string>
+    <string name="action_back">Back</string>
+    <string name="action_save">Save purchase</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="purchase_metal">Metal</string>
+    <string name="purchase_quantity">Quantity</string>
+    <string name="purchase_unit">Unit</string>
+    <string name="purchase_purity">Gold purity</string>
+    <string name="purchase_custom_purity">Custom purity (%)</string>
+    <string name="purchase_rate">Purchase rate</string>
+    <string name="purchase_rate_unit">Rate unit</string>
+    <string name="purchase_currency">Currency</string>
+    <string name="purchase_date">Purchase date</string>
+    <string name="purchase_fees">Additional fees (optional)</string>
+    <string name="purchase_notes">Notes (optional)</string>
+    <string name="purchase_total_cost">Total cost</string>
+    <string name="purchase_loading">Loading purchase…</string>
+    <string name="purchase_not_found">This purchase no longer exists.</string>
+    <string name="purchase_save_error">Could not save. Try again.</string>
+    <string name="purchase_saved">Purchase saved</string>
+
+    <!-- Form errors -->
+    <string name="form_error_required">Required</string>
+    <string name="form_error_number">Enter a number</string>
+    <string name="form_error_positive">Must be more than zero</string>
+    <string name="form_error_negative">Cannot be negative</string>
+    <string name="form_error_purity">Use a value above 0 and up to 100</string>
+    <string name="form_error_future_date">Date cannot be in the future</string>
+    <string name="form_error_notes">Use 500 characters or fewer</string>
+
+    <!-- Units and purity -->
+    <string name="unit_gram">Grams</string>
+    <string name="unit_tola">Tola</string>
+    <string name="unit_troy_ounce">Troy ounce</string>
+    <string name="unit_gram_short">g</string>
+    <string name="unit_tola_short">tola</string>
+    <string name="unit_troy_ounce_short">oz t</string>
+    <string name="purity_custom">Custom</string>
+
+    <!-- Later-phase screens -->
+    <string name="phase_two_label">Phase 3</string>
     <string name="alerts_title">Alerts</string>
     <string name="alerts_placeholder">Price alerts for gold and silver will appear here.</string>
     <string name="settings_title">Settings</string>

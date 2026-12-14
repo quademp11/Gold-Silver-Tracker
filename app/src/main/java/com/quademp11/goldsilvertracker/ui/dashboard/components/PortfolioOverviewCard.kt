@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
@@ -37,8 +36,9 @@ import com.quademp11.goldsilvertracker.ui.theme.AppThemeColors
 import com.quademp11.goldsilvertracker.ui.theme.TestTags
 
 /**
- * Hero card with portfolio totals. Every figure comes from [PortfolioUiState].
- * When a figure is missing the card shows a dash, not a made-up value.
+ * Hero card with portfolio totals. Total invested is a real sum of saved
+ * purchases. Current value and profit/loss stay as dashes because no price
+ * source is connected.
  */
 @Composable
 fun PortfolioOverviewCard(
@@ -48,7 +48,11 @@ fun PortfolioOverviewCard(
 ) {
     val colors = AppThemeColors
     val summary = portfolio.summary
-    val currency = summary?.currencyCode ?: currencyCode
+    val noteRes = when {
+        portfolio.hasError -> R.string.portfolio_error
+        summary == null || !summary.hasHoldings -> R.string.portfolio_empty_note
+        else -> R.string.portfolio_market_value_note
+    }
 
     Box(
         modifier = modifier
@@ -57,12 +61,6 @@ fun PortfolioOverviewCard(
             .clip(RoundedCornerShape(28.dp))
             .background(Brush.linearGradient(colors.heroGradient))
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(1.dp)
-                .background(Color.White.copy(alpha = 0.06f))
-        )
         Column(modifier = Modifier.padding(22.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -81,7 +79,7 @@ fun PortfolioOverviewCard(
                     border = BorderStroke(1.dp, Color.White.copy(alpha = 0.12f))
                 ) {
                     Text(
-                        text = currency,
+                        text = currencyCode,
                         style = MaterialTheme.typography.labelSmall,
                         color = colors.onHero,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
@@ -98,13 +96,10 @@ fun PortfolioOverviewCard(
             Spacer(modifier = Modifier.height(6.dp))
 
             if (portfolio.isLoading) {
-                SkeletonBlock(
-                    modifier = Modifier.fillMaxWidth(0.55f),
-                    height = 34
-                )
+                SkeletonBlock(modifier = Modifier.fillMaxWidth(0.55f), height = 34)
             } else {
                 Text(
-                    text = PriceFormatter.formatAmount(summary?.currentValue, currency),
+                    text = PriceFormatter.PLACEHOLDER,
                     style = MaterialTheme.typography.headlineLarge,
                     color = colors.onHero
                 )
@@ -115,7 +110,7 @@ fun PortfolioOverviewCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                ChangeBadge(percent = summary?.profitLossPercent, onHero = true)
+                ChangeBadge(percent = null, onHero = true)
                 Text(
                     text = stringResource(id = R.string.portfolio_profit_loss_percent),
                     style = MaterialTheme.typography.bodySmall,
@@ -130,7 +125,9 @@ fun PortfolioOverviewCard(
             Row(modifier = Modifier.fillMaxWidth()) {
                 HeroMetric(
                     label = stringResource(id = R.string.portfolio_total_investment),
-                    value = PriceFormatter.formatAmount(summary?.totalInvestment, currency),
+                    value = PriceFormatter.formatCostByCurrency(
+                        summary?.costByCurrency ?: emptyMap()
+                    ),
                     modifier = Modifier.weight(1f)
                 )
                 Box(
@@ -141,7 +138,7 @@ fun PortfolioOverviewCard(
                 )
                 HeroMetric(
                     label = stringResource(id = R.string.portfolio_profit_loss),
-                    value = PriceFormatter.formatAmount(summary?.profitLoss, currency),
+                    value = PriceFormatter.PLACEHOLDER,
                     modifier = Modifier
                         .weight(1f)
                         .padding(start = 18.dp)
@@ -150,11 +147,7 @@ fun PortfolioOverviewCard(
 
             Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = if (portfolio.hasError) {
-                    stringResource(id = R.string.portfolio_error)
-                } else {
-                    stringResource(id = R.string.portfolio_empty_note)
-                },
+                text = stringResource(id = noteRes),
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.onHeroMuted
             )
@@ -177,10 +170,10 @@ private fun HeroMetric(
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = value,
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
             color = AppThemeColors.onHero,
-            maxLines = 1
+            maxLines = 2
         )
     }
 }

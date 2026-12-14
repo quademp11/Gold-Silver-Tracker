@@ -3,15 +3,18 @@ package com.quademp11.goldsilvertracker.data.repository
 import com.quademp11.goldsilvertracker.data.model.Market
 import com.quademp11.goldsilvertracker.data.model.MetalPrice
 import com.quademp11.goldsilvertracker.data.model.PortfolioSummary
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 
 /**
- * Placeholder repositories used until real data sources exist. They return no
- * data on purpose. They never invent prices or portfolio values.
+ * Placeholder repository used until a real price source exists. It returns no
+ * data on purpose and never invents a price.
  */
 class NoPriceSourceRepository : MetalPriceRepository {
     override suspend fun getPrices(market: Market): List<MetalPrice> = emptyList()
 }
 
+/** Empty portfolio used by previews and tests. */
 class NoHoldingsPortfolioRepository : PortfolioRepository {
-    override suspend fun getSummary(): PortfolioSummary? = null
+    override fun observeSummary(): Flow<PortfolioSummary?> = flowOf(null)
 }

@@ -1,8 +1,56 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Gold &amp; Silver Tracker</string>
-    <string name="home_title">Gold &amp; Silver Tracker</string>
-    <string name="home_subtitle">Follow gold and silver prices in one place.</string>
-    <string name="home_empty_title">No prices yet</string>
-    <string name="home_empty_body">Gold and silver prices will appear here when a price source is added.</string>
+
+    <!-- Dashboard header -->
+    <string name="dashboard_subtitle">Precious metals dashboard</string>
+    <string name="action_refresh">Refresh rates</string>
+
+    <!-- Portfolio overview -->
+    <string name="portfolio_overview">Portfolio overview</string>
+    <string name="portfolio_current_value">Current portfolio value</string>
+    <string name="portfolio_total_investment">Total investment</string>
+    <string name="portfolio_profit_loss">Profit / Loss</string>
+    <string name="portfolio_profit_loss_percent">Profit / Loss %</string>
+    <string name="portfolio_empty_note">No holdings yet. Portfolio figures appear after you add holdings in a later phase.</string>
+    <string name="portfolio_error">Portfolio figures could not be loaded right now.</string>
+
+    <!-- Market selector -->
+    <string name="market_section_title">MARKET</string>
+    <string name="market_pakistan_local">Pakistan Local Market</string>
+    <string name="market_international">International Market</string>
+    <string name="market_currency_note">Rates shown in %1$s</string>
+
+    <!-- Rates -->
+    <string name="rates_title">Market rates</string>
+    <string name="rates_source_note">No price source is connected yet, so rates stay unavailable.</string>
+    <string name="metal_gold">Gold</string>
+    <string name="metal_silver">Silver</string>
+    <string name="rate_per_gram">Price per gram</string>
+    <string name="rate_per_tola">Price per tola</string>
+    <string name="rate_last_updated">Last updated</string>
+    <string name="rate_not_updated">Not yet updated</string>
+    <string name="rate_unavailable">Rate unavailable</string>
+    <string name="rate_unavailable_note">A real price source is needed before rates can show.</string>
+    <string name="rate_error">Could not load rate</string>
+    <string name="rate_no_change">No change data</string>
+    <string name="action_retry">Retry</string>
+
+    <!-- Navigation -->
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_portfolio">Portfolio</string>
+    <string name="nav_transactions">Transactions</string>
+    <string name="nav_alerts">Alerts</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Later-phase screens -->
+    <string name="phase_two_label">Phase 2</string>
+    <string name="portfolio_title">Portfolio</string>
+    <string name="portfolio_placeholder">Your holdings, total investment and profit or loss will appear here.</string>
+    <string name="transactions_title">Transactions</string>
+    <string name="transactions_placeholder">Your gold and silver purchase and sale records will appear here.</string>
+    <string name="alerts_title">Alerts</string>
+    <string name="alerts_placeholder">Price alerts for gold and silver will appear here.</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_placeholder">Currency, market and notification preferences will appear here.</string>
 </resources>

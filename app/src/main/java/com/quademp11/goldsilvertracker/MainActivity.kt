@@ -4,7 +4,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.quademp11.goldsilvertracker.ui.home.HomeRoute
 import com.quademp11.goldsilvertracker.ui.theme.GoldSilverTrackerTheme
 
 class MainActivity : ComponentActivity() {
@@ -13,7 +12,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             GoldSilverTrackerTheme {
-                HomeRoute()
+                AppRoot()
             }
         }
     }

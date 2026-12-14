@@ -1,0 +1,119 @@
+package com.quademp11.goldsilvertracker.ui.dashboard
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.quademp11.goldsilvertracker.data.model.Market
+import com.quademp11.goldsilvertracker.data.model.MetalPrice
+import com.quademp11.goldsilvertracker.data.model.MetalType
+import com.quademp11.goldsilvertracker.data.repository.MetalPriceRepository
+import com.quademp11.goldsilvertracker.data.repository.NoHoldingsPortfolioRepository
+import com.quademp11.goldsilvertracker.data.repository.NoPriceSourceRepository
+import com.quademp11.goldsilvertracker.data.repository.PortfolioRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/**
+ * Holds the dashboard state. Today the repositories have no data source, so the
+ * rates become "Unavailable". The screen already handles loading and error too.
+ */
+class DashboardViewModel(
+    private val priceRepository: MetalPriceRepository = NoPriceSourceRepository(),
+    private val portfolioRepository: PortfolioRepository = NoHoldingsPortfolioRepository()
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(DashboardUiState())
+    val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
+
+    init {
+        refresh()
+    }
+
+    fun onMarketSelected(market: Market) {
+        if (market == _uiState.value.market) return
+        _uiState.update {
+            it.copy(
+                market = market,
+                gold = MetalQuoteUiState.Loading,
+                silver = MetalQuoteUiState.Loading,
+                portfolio = it.portfolio.copy(isLoading = true)
+            )
+        }
+        loadRates()
+    }
+
+    fun onRefresh() {
+        refresh()
+    }
+
+    fun onRetry() {
+        _uiState.update {
+            it.copy(gold = MetalQuoteUiState.Loading, silver = MetalQuoteUiState.Loading)
+        }
+        loadRates()
+    }
+
+    private fun refresh() {
+        _uiState.update {
+            it.copy(
+                isRefreshing = true,
+                gold = MetalQuoteUiState.Loading,
+                silver = MetalQuoteUiState.Loading,
+                portfolio = it.portfolio.copy(isLoading = true)
+            )
+        }
+        loadRates()
+        loadPortfolio()
+    }
+
+    private fun loadRates() {
+        val market = _uiState.value.market
+        viewModelScope.launch {
+            val result = runCatching { priceRepository.getPrices(market) }
+            _uiState.update { state ->
+                if (state.market != market) return@update state
+                if (result.isFailure) {
+                    state.copy(
+                        isRefreshing = false,
+                        gold = MetalQuoteUiState.Error,
+                        silver = MetalQuoteUiState.Error
+                    )
+                } else {
+                    val prices = result.getOrNull()
+                    state.copy(
+                        isRefreshing = false,
+                        gold = prices.quoteFor(MetalType.GOLD),
+                        silver = prices.quoteFor(MetalType.SILVER)
+                    )
+                }
+            }
+        }
+    }
+
+    private fun loadPortfolio() {
+        viewModelScope.launch {
+            val result = runCatching { portfolioRepository.getSummary() }
+            _uiState.update { state ->
+                state.copy(
+                    portfolio = PortfolioUiState(
+                        isLoading = false,
+                        summary = result.getOrNull(),
+                        hasError = result.isFailure
+                    )
+                )
+            }
+        }
+    }
+
+    private fun List<MetalPrice>?.quoteFor(metal: MetalType): MetalQuoteUiState {
+        val price = this?.firstOrNull { it.metal == metal }
+            ?: return MetalQuoteUiState.Unavailable
+        return if (price.hasRate) {
+            MetalQuoteUiState.Available(price)
+        } else {
+            MetalQuoteUiState.Unavailable
+        }
+    }
+}

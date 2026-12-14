@@ -1,11 +1,17 @@
 package com.quademp11.goldsilvertracker.data.model
 
 /**
- * A price point for a metal. Values are not filled in yet because no price
- * source is connected. This model only defines the shape of the data.
+ * A price point for a metal. Every value is optional because no price source is
+ * connected yet. A null value means "not available", never a made-up number.
  */
 data class MetalPrice(
     val metal: MetalType,
     val pricePerGram: Double? = null,
+    val pricePerTola: Double? = null,
+    val dailyChangePercent: Double? = null,
+    val lastUpdatedEpochMillis: Long? = null,
     val currencyCode: String? = null
-)
+) {
+    val hasRate: Boolean
+        get() = pricePerGram != null || pricePerTola != null
+}

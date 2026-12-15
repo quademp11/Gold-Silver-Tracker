@@ -236,3 +236,54 @@ Limitations: live endpoints depend on third-party availability; delayed/stale da
 - No device/emulator tests were run in this environment.
 - Room migration tests are Robolectric-based and may need emulator validation.
 - No cloud sync or automatic backup.
+
+## Manual device testing guide
+
+### Core functionality
+1. Add a Gold purchase.
+2. Add a Silver purchase.
+3. Edit and delete a transaction.
+4. Record partial and full sales.
+5. Check remaining holdings and P/L.
+
+### Market rates
+1. Refresh Pakistan rates.
+2. Refresh international rates.
+3. Check USD/PKR conversion.
+4. Turn off network and check offline cache.
+5. Check stale-data label.
+
+### Alerts
+1. Create target, surge, crash, and portfolio alerts.
+2. Trigger test conditions.
+3. Check notification and cooldown.
+
+### Overlay
+1. Grant overlay permission.
+2. Enable bubble and drag it.
+3. Expand and collapse.
+4. Change transparency and size.
+5. Close and reopen app.
+6. Restart device.
+7. Revoke permission and check graceful behavior.
+
+### Widget
+1. Add widget.
+2. Resize widget.
+3. Tap refresh.
+4. Check rates, portfolio, and stale label.
+
+### Backup and restore
+1. Export JSON backup.
+2. Check file contents.
+3. Restore in Replace mode.
+4. Restore in Merge mode.
+5. Test corrupted backup rejection.
+
+## APK
+
+Debug APK: `app/build/outputs/apk/debug/app-debug.apk`
+
+Install on Android: enable install from unknown sources, then open the APK.
+
+Uninstall removes app data; export a backup first.

@@ -184,3 +184,12 @@ schedule. Offline data is marked stale.
 4. Choose "Replace existing data" or "Merge data".
 
 Backup files use a versioned JSON format. Invalid or corrupted files are rejected.
+
+## Release checklist
+
+- Run `./gradlew :app:assembleDebug :app:testDebugUnitTest`.
+- Review `app/build.gradle.kts` versionCode and versionName.
+- Do not commit keystore or passwords.
+- Create signing config locally only.
+- Build release with `./gradlew :app:assembleRelease` after local signing setup.
+- Verify permissions and overlay/widget behavior on a real device.

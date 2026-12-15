@@ -58,7 +58,8 @@ fun BackupScreen(
     ) {
         Text(text = "Backup & Restore", style = MaterialTheme.typography.headlineMedium)
         Spacer(modifier = Modifier.height(12.dp))
-        Button(onClick = { exportLauncher.launch("gold_silver_backup_${System.currentTimeMillis()}.json") }) {
+        val today = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+        Button(onClick = { exportLauncher.launch("gold_silver_backup_$today.json") }) {
             Text(text = "Export backup")
         }
         Spacer(modifier = Modifier.height(8.dp))

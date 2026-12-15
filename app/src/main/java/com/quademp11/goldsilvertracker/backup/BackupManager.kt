@@ -109,7 +109,8 @@ class BackupManager(private val container: AppContainer) {
                 // overlay prefs
                 val ctx = container.applicationContext
                 OverlayPrefs.setEnabled(ctx, data.overlay.enabled)
-                OverlayPrefs.setMode(ctx, com.quademp11.goldsilvertracker.overlay.OverlayMode.valueOf(data.overlay.mode))
+                val mode = try { com.quademp11.goldsilvertracker.overlay.OverlayMode.valueOf(data.overlay.mode) } catch (e: Exception) { com.quademp11.goldsilvertracker.overlay.OverlayMode.OFF }
+                OverlayPrefs.setMode(ctx, mode)
                 OverlayPrefs.setPosition(ctx, data.overlay.x, data.overlay.y)
                 OverlayPrefs.setAlpha(ctx, data.overlay.alpha)
                 OverlayPrefs.setSize(ctx, data.overlay.size)

@@ -15,6 +15,7 @@ interface AlertRepository {
     suspend fun update(rule: AlertRuleEntity)
     suspend fun delete(id: Long)
     suspend fun recordHistory(entry: AlertHistoryEntity): Long
+    suspend fun lastTriggeredAt(ruleId: Long): Long?
 }
 
 class RoomAlertRepository(
@@ -28,4 +29,5 @@ class RoomAlertRepository(
     override suspend fun update(rule: AlertRuleEntity) = ruleDao.update(rule)
     override suspend fun delete(id: Long) = ruleDao.deleteById(id)
     override suspend fun recordHistory(entry: AlertHistoryEntity): Long = historyDao.insert(entry)
+    override suspend fun lastTriggeredAt(ruleId: Long): Long? = historyDao.lastTriggeredAt(ruleId)
 }

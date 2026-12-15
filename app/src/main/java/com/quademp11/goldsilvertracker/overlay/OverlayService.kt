@@ -34,6 +34,7 @@ class OverlayService : Service() {
     private var expandedView: View? = null
     private var bubbleParams: WindowManager.LayoutParams? = null
     private var expandedParams: WindowManager.LayoutParams? = null
+    private var isObserving = false
 
     private val container: AppContainer by lazy {
         (applicationContext as com.quademp11.goldsilvertracker.GoldSilverApplication).container
@@ -47,7 +48,10 @@ class OverlayService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         showOverlay()
-        observeData()
+        if (!isObserving) {
+            isObserving = true
+            observeData()
+        }
         return START_STICKY
     }
 

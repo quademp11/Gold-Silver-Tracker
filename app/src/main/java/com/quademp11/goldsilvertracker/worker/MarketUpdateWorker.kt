@@ -13,6 +13,7 @@ import com.quademp11.goldsilvertracker.domain.AlertTrigger
 import com.quademp11.goldsilvertracker.domain.AlertType
 import com.quademp11.goldsilvertracker.notifications.AlertNotifier
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.flow.firstOrNull
 
 class MarketUpdateWorker(
     appContext: Context,
@@ -51,17 +52,20 @@ class MarketUpdateWorker(
         val now = System.currentTimeMillis()
         for (ruleEntity in rules) {
             val rule = toDomain(ruleEntity) ?: continue
-            val market = rule.market ?: continue
-            val prices = if (market == AlertMarket.PAKISTAN) pakistan else intl
-            val price = prices.firstOrNull { it.metal == rule.metal } ?: continue
-            val current = price.pricePerTola ?: price.pricePerGram ?: continue
+            if (AlertEvaluator.inCooldown(alertRepo.lastTriggeredAt(ruleEntity.id), rule.cooldownMinutes, now)) continue
 
             var triggered = false
             var change: Double? = null
             var message = ""
+            var currentPrice: Double? = null
 
             when (rule.type) {
                 AlertType.TARGET_ABOVE, AlertType.TARGET_BELOW -> {
+                    val market = rule.market ?: continue
+                    val prices = if (market == AlertMarket.PAKISTAN) pakistan else intl
+                    val price = prices.firstOrNull { it.metal == rule.metal } ?: continue
+                    val current = price.pricePerTola ?: price.pricePerGram ?: continue
+                    currentPrice = current
                     if (AlertEvaluator.targetTriggered(rule, current)) {
                         triggered = true
                         message = "${rule.metal} ${rule.market} ${rule.type}: $current"
@@ -69,6 +73,7 @@ class MarketUpdateWorker(
                 }
                 AlertType.SURGE, AlertType.CRASH -> {
                     val metal = rule.metal ?: continue
+                    val market = rule.market ?: continue
                     val mkt = if (market == AlertMarket.PAKISTAN) Market.PAKISTAN_LOCAL else Market.INTERNATIONAL
                     val snaps = (container.marketPriceRepository as com.quademp11.goldsilvertracker.data.repository.RoomMarketPriceRepository)
                         .getRecentSnapshots(mkt, metal)
@@ -77,6 +82,33 @@ class MarketUpdateWorker(
                         triggered = true
                         change = pct
                         message = "${metal} ${market} ${rule.type}: ${"%.2f".format(pct)}%"
+                    }
+                }
+                AlertType.PORTFOLIO_PL_AMOUNT, AlertType.PORTFOLIO_PL_PERCENT -> {
+                    val purchases = container.purchaseRepository.observePurchases().firstOrNull() ?: emptyList()
+                    val sales = container.saleRepository.observeSales().firstOrNull() ?: emptyList()
+                    val fx = container.exchangeRateRepository.getLatest()
+                    val fxList = if (fx != null) listOf(fx) else emptyList()
+                    val marketRates = mutableMapOf<com.quademp11.goldsilvertracker.data.model.Currency, MutableMap<com.quademp11.goldsilvertracker.data.model.MetalType, Double?>>()
+                    (pakistan + intl).forEach { p ->
+                        val code = p.currencyCode ?: return@forEach
+                        val cur = try { com.quademp11.goldsilvertracker.data.model.Currency.valueOf(code) } catch (e: Exception) { return@forEach }
+                        val m = marketRates.getOrPut(cur) { mutableMapOf() }
+                        val price = p.pricePerGram
+                        m[p.metal] = price
+                    }
+                    val summary = com.quademp11.goldsilvertracker.domain.FinancialCalculator.calculate(
+                        purchases, sales,
+                        marketRates.mapValues { it.value.toMap() },
+                        fxList
+                    )
+                    val plAmount = summary.unrealizedProfitLossByCurrency[rule.currency]
+                        ?: summary.realizedProfitLossByCurrency[rule.currency]
+                    val investment = summary.totalInvestmentByCurrency[rule.currency] ?: 0.0
+                    val plPercent = if (investment > 0.0 && plAmount != null) plAmount / investment * 100.0 else null
+                    if (com.quademp11.goldsilvertracker.domain.AlertEvaluator.portfolioTriggered(rule, plAmount, plPercent)) {
+                        triggered = true
+                        message = "Portfolio ${rule.currency}: ${plAmount}"
                     }
                 }
                 else -> {}
@@ -88,8 +120,8 @@ class MarketUpdateWorker(
                         ruleId = ruleEntity.id,
                         triggeredAt = now,
                         metal = rule.metal?.name,
-                        market = market.name,
-                        price = current,
+                        market = rule.market?.name,
+                        price = currentPrice,
                         changePercent = change,
                         message = message
                     )

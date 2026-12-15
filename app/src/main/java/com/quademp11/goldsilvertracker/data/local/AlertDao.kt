@@ -41,4 +41,7 @@ interface AlertHistoryDao {
 
     @Query("DELETE FROM alert_history")
     suspend fun clear()
+
+    @Query("SELECT MAX(triggeredAt) FROM alert_history WHERE ruleId = :ruleId")
+    suspend fun lastTriggeredAt(ruleId: Long): Long?
 }

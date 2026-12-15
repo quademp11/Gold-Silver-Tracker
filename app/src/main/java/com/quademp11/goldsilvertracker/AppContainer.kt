@@ -10,6 +10,8 @@ import com.quademp11.goldsilvertracker.data.repository.PortfolioRepository
 import com.quademp11.goldsilvertracker.data.repository.PurchaseRepository
 import com.quademp11.goldsilvertracker.data.repository.RoomPortfolioRepository
 import com.quademp11.goldsilvertracker.data.repository.RoomPurchaseRepository
+import com.quademp11.goldsilvertracker.data.repository.RoomSaleRepository
+import com.quademp11.goldsilvertracker.data.repository.SaleRepository
 
 /** Holds the database and repositories for the whole app. */
 class AppContainer(context: Context) {
@@ -20,8 +22,12 @@ class AppContainer(context: Context) {
         RoomPurchaseRepository(database.purchaseDao())
     }
 
+    val saleRepository: SaleRepository by lazy {
+        RoomSaleRepository(database.saleDao())
+    }
+
     val portfolioRepository: PortfolioRepository by lazy {
-        RoomPortfolioRepository(purchaseRepository)
+        RoomPortfolioRepository(purchaseRepository, saleRepository)
     }
 }
 

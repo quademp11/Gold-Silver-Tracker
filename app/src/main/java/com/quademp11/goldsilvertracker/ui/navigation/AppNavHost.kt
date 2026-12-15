@@ -16,6 +16,7 @@ import com.quademp11.goldsilvertracker.ui.components.PlaceholderScreen
 import com.quademp11.goldsilvertracker.ui.dashboard.DashboardRoute
 import com.quademp11.goldsilvertracker.ui.portfolio.PortfolioRoute
 import com.quademp11.goldsilvertracker.ui.purchase.PurchaseFormRoute
+import com.quademp11.goldsilvertracker.ui.sale.SaleFormRoute
 import com.quademp11.goldsilvertracker.ui.theme.TestTags
 import com.quademp11.goldsilvertracker.ui.transactions.TransactionsRoute
 
@@ -40,7 +41,9 @@ fun AppNavHost(
         composable(AppDestination.TRANSACTIONS.route) {
             TransactionsRoute(
                 onAddPurchase = { navController.navigate(AppRoutes.PURCHASE_NEW) },
-                onEditPurchase = { id -> navController.navigate(AppRoutes.purchase(id)) }
+                onEditPurchase = { id -> navController.navigate(AppRoutes.purchase(id)) },
+                onAddSale = { navController.navigate(AppRoutes.SALE_NEW) },
+                onEditSale = { id -> navController.navigate(AppRoutes.sale(id)) }
             )
         }
         composable(AppRoutes.PURCHASE_NEW) {
@@ -57,6 +60,23 @@ fun AppNavHost(
         ) { entry ->
             PurchaseFormRoute(
                 purchaseId = entry.arguments?.getLong(AppRoutes.PURCHASE_ID_ARG) ?: 0L,
+                onDone = { navController.popBackStack() }
+            )
+        }
+        composable(AppRoutes.SALE_NEW) {
+            SaleFormRoute(
+                saleId = 0L,
+                onDone = { navController.popBackStack() }
+            )
+        }
+        composable(
+            route = AppRoutes.SALE_PATTERN,
+            arguments = listOf(
+                navArgument(AppRoutes.SALE_ID_ARG) { type = NavType.LongType }
+            )
+        ) { entry ->
+            SaleFormRoute(
+                saleId = entry.arguments?.getLong(AppRoutes.SALE_ID_ARG) ?: 0L,
                 onDone = { navController.popBackStack() }
             )
         }

@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: Phase 2 — Portfolio, Holdings and Purchase Transactions.
+Last updated: Phase 3 — Sales Management.
 
 ## Done
 
@@ -25,13 +25,35 @@ Last updated: Phase 2 — Portfolio, Holdings and Purchase Transactions.
 - Transactions screen: list, edit, delete with confirmation.
 - Dashboard holdings card reads gold and silver grams from the database.
 
+### Phase 3 — Sales Management
+
+- Second Room table, `sales`, with a unique `transactionId` column and a unique
+  index on it. The `purchases` table and its rows are unchanged.
+- Database version 2 with `MIGRATION_1_2`, which adds the sales table, its two
+  indexes and nothing else.
+- Sale form: metal, quantity, unit (grams, tola, troy ounce), gold purity (24K,
+  22K, 21K, 18K, custom percent), sale rate, rate unit, currency (PKR or USD),
+  sale date, fees and notes.
+- Add, view, edit and delete sales. A saved sale keeps its transaction id.
+- Partial and full sales both work.
+- Holdings are matched by metal and, for gold, by purity. Available grams =
+  purchased grams minus sold grams for that match.
+- A sale above the available grams is rejected with a clear message. The sale
+  being edited is left out of the available grams.
+- Transactions screen now has two separate histories: Purchases and Sales.
+- Portfolio and dashboard holdings show the remaining grams after sales, plus
+  the sold grams per metal.
+- Net proceeds = gross amount minus fees. Fees cannot be more than the gross
+  amount. No profit or loss is calculated.
+
 ## Data and honesty rules
 
 - No price API is connected.
-- No price, change, market value or profit/loss is invented.
+- No price, change, market value, profit or loss is invented.
 - Missing values show "Rate unavailable" or a dash (—).
-- Costs are only the values the user entered, plus the fees they entered.
-- Market value and profit/loss stay out until a price source exists (Phase 3).
+- Purchase costs and sale proceeds are only the values the user entered.
+- Total invested stays the purchase cost; it is not reduced by sales, and no
+  realised profit is derived from it.
 
 ## Architecture
 
@@ -44,18 +66,22 @@ Compose screen -> ViewModel -> StateFlow<UiState>
             repository interfaces
                        |
                        v
-        Room database (purchases table)
+   Room database (purchases and sales tables)
 ```
 
 - `AppContainer` owns the database and repositories. `GoldSilverApplication`
   exposes one container for the app.
-- `data/local` holds `PurchaseEntity`, `PurchaseDao` and `AppDatabase`.
-- `data/repository` holds `PurchaseRepository`, `PortfolioRepository` and the
-  still-empty price repository.
-- `domain` holds `UnitConverter`, `PurchaseValidator` and the portfolio totals
-  mapper. These are plain Kotlin, so they are unit tested without Android.
+- `data/local` holds `PurchaseEntity`, `SaleEntity`, their DAOs, `AppDatabase`
+  and the version 1 to version 2 migration.
+- `data/repository` holds `PurchaseRepository`, `SaleRepository`,
+  `PortfolioRepository` (combines both tables) and the still-empty price
+  repository.
+- `domain` holds `UnitConverter`, `PurchaseValidator`, `SaleValidator`,
+  `HoldingsCalculator` and the portfolio totals mapper. These are plain Kotlin,
+  so they are unit tested without Android.
 - `ui/*` holds stateless screens and their ViewModels.
-- Schema export is enabled. The version 1 schema is in `app/schemas/`.
+- Schema export is enabled. The version 1 and version 2 schemas are in
+  `app/schemas/`.
 
 ## Build
 
@@ -76,8 +102,19 @@ Unit tests (JVM):
 - `UnitConverterTest` (6) — tola, troy ounce, round trip, rounding.
 - `PurchaseValidatorTest` (12) — grams, tola and troy ounce purchases, karat and
   custom purity, fees, every validation rule.
+- `SaleValidatorTest` (16) — gram, tola and troy ounce sales, karat and custom
+  purity, fees and net proceeds, exact full sale, overselling, every rule.
+- `HoldingsCalculatorTest` (8) — partial and full sales, metal and purity
+  matching, custom purity, edit exclusion, no negative grams.
 - `PortfolioSummaryMapperTest` (3) — gold and silver totals, per-currency costs.
-- `PurchaseDaoTest` (5) — insert, read, sort, update, delete (Robolectric).
+- `PortfolioSummarySalesTest` (6) — remaining grams after partial and full
+  sales, fine weight, metal and purity separation.
+- `PurchaseDaoTest` (5), `SaleDaoTest` (7) — insert, read, sort, update, delete,
+  unique transaction ids, separate tables (Robolectric).
+- `AppDatabaseMigrationTest` (3) — migration adds the sales table, keeps every
+  purchase, adds the unique transaction index (Robolectric).
+- `SaleFormViewModelTest` (9) — save, oversell block, partial sale, metal
+  switch, edit exclusion, load, not found, delete.
 - `PriceFormatterTest` (9) — amounts, per-currency costs, grams, percent, dates.
 - `DashboardUiStateTest` (4), `DashboardViewModelTest` (4).
 
@@ -98,13 +135,13 @@ and uploads the APK as an artifact.
 ## Known limits
 
 - No price source, so no market value, profit/loss or daily change.
-- Portfolio screen does not yet group holdings per purchase; the Transactions
-  screen lists every purchase.
-- No migration path yet. The database is version 1, so future schema changes
-  need a migration.
-- No import or export of purchase records.
+- A sale is matched by metal and purity. Selling 24K gold does not reduce a
+  22K holding, even though both are gold.
+- Total invested is not reduced after a sale, and realised profit is not shown.
+- No migration path beyond version 2 yet.
+- No import or export of transaction records.
 
 ## Next phases
 
-1. Phase 3 — price source for both markets, market value and profit/loss.
-2. Phase 4 — alerts, settings and charts.
+1. Phase 4 — price source for both markets, market value, profit/loss.
+2. Later — alerts, settings and charts.

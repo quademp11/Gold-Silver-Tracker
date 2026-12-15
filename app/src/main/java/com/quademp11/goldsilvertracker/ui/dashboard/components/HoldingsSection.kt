@@ -88,10 +88,12 @@ fun HoldingsSection(
 
         Spacer(modifier = Modifier.height(12.dp))
         Text(
-            text = if (summary == null || summary.purchaseCount == 0) {
-                stringResource(id = R.string.holdings_empty_note)
-            } else {
-                stringResource(id = R.string.holdings_note)
+            text = when {
+                summary == null || summary.purchaseCount == 0 ->
+                    stringResource(id = R.string.holdings_empty_note)
+
+                summary.saleCount > 0 -> stringResource(id = R.string.holdings_note_sales)
+                else -> stringResource(id = R.string.holdings_note)
             },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant

@@ -21,7 +21,9 @@ fun AppRoot() {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: AppDestination.DASHBOARD.route
-    val selectedRoute = if (currentRoute.startsWith("purchase")) {
+    val selectedRoute = if (
+        currentRoute.startsWith("purchase") || currentRoute.startsWith("sale")
+    ) {
         AppDestination.TRANSACTIONS.route
     } else {
         currentRoute

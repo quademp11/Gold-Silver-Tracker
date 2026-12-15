@@ -115,6 +115,7 @@ fun PortfolioScreen(
                         metal = MetalType.GOLD,
                         grams = summary.goldGrams,
                         fineGrams = summary.goldFineGrams,
+                        soldGrams = summary.goldSoldGrams,
                         costByCurrency = summary.costByCurrency
                     )
                     Spacer(modifier = Modifier.height(16.dp))
@@ -122,6 +123,7 @@ fun PortfolioScreen(
                         metal = MetalType.SILVER,
                         grams = summary.silverGrams,
                         fineGrams = summary.silverFineGrams,
+                        soldGrams = summary.silverSoldGrams,
                         costByCurrency = summary.costByCurrency
                     )
                     Spacer(modifier = Modifier.height(20.dp))
@@ -177,6 +179,7 @@ private fun HoldingsCard(
     metal: MetalType,
     grams: Double,
     fineGrams: Double,
+    soldGrams: Double,
     costByCurrency: Map<String, Double>
 ) {
     val colors = AppThemeColors
@@ -245,6 +248,14 @@ private fun HoldingsCard(
                 unitLabel = stringResource(id = R.string.unit_troy_ounce_short)
             )
         )
+        Spacer(modifier = Modifier.height(6.dp))
+        if (soldGrams > 0.0) {
+            Spacer(modifier = Modifier.height(6.dp))
+            ValueRow(
+                label = stringResource(id = R.string.holdings_sold_grams),
+                value = PriceFormatter.formatGrams(soldGrams, 3)
+            )
+        }
         Spacer(modifier = Modifier.height(6.dp))
         ValueRow(
             label = stringResource(id = R.string.portfolio_total_invested),

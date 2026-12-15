@@ -47,12 +47,14 @@ import com.quademp11.goldsilvertracker.R
 import com.quademp11.goldsilvertracker.data.model.GoldPurity
 import com.quademp11.goldsilvertracker.data.model.MetalType
 import com.quademp11.goldsilvertracker.data.model.Purchase
+import com.quademp11.goldsilvertracker.data.model.Sale
 import com.quademp11.goldsilvertracker.data.model.WeightUnit
 import com.quademp11.goldsilvertracker.rememberAppContainer
 import com.quademp11.goldsilvertracker.ui.components.AppCard
 import com.quademp11.goldsilvertracker.ui.components.EmptyStateCard
 import com.quademp11.goldsilvertracker.ui.components.ErrorState
 import com.quademp11.goldsilvertracker.ui.components.LoadingState
+import com.quademp11.goldsilvertracker.ui.components.SegmentedPills
 import com.quademp11.goldsilvertracker.ui.format.DateUtils
 import com.quademp11.goldsilvertracker.ui.format.PriceFormatter
 import com.quademp11.goldsilvertracker.ui.theme.AppThemeColors
@@ -61,7 +63,9 @@ import com.quademp11.goldsilvertracker.ui.theme.TestTags
 @Composable
 fun TransactionsRoute(
     onAddPurchase: () -> Unit,
-    onEditPurchase: (Long) -> Unit
+    onEditPurchase: (Long) -> Unit,
+    onAddSale: () -> Unit,
+    onEditSale: (Long) -> Unit
 ) {
     val container = rememberAppContainer()
     val viewModel: TransactionsViewModel =
@@ -70,9 +74,13 @@ fun TransactionsRoute(
 
     TransactionsScreen(
         uiState = uiState,
+        onTabChange = viewModel::onTabChange,
         onAddPurchase = onAddPurchase,
         onEditPurchase = onEditPurchase,
-        onDelete = viewModel::onDelete,
+        onAddSale = onAddSale,
+        onEditSale = onEditSale,
+        onDeletePurchase = viewModel::onDeletePurchase,
+        onDeleteSale = viewModel::onDeleteSale,
         onDeleteErrorShown = viewModel::onDeleteErrorShown
     )
 }
@@ -80,13 +88,19 @@ fun TransactionsRoute(
 @Composable
 fun TransactionsScreen(
     uiState: TransactionsUiState,
+    onTabChange: (TransactionsTab) -> Unit,
     onAddPurchase: () -> Unit,
     onEditPurchase: (Long) -> Unit,
-    onDelete: (Long) -> Unit,
+    onAddSale: () -> Unit,
+    onEditSale: (Long) -> Unit,
+    onDeletePurchase: (Long) -> Unit,
+    onDeleteSale: (Long) -> Unit,
     onDeleteErrorShown: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var pendingDelete by remember { mutableStateOf<Purchase?>(null) }
+    var pendingPurchaseDelete by remember { mutableStateOf<Purchase?>(null) }
+    var pendingSaleDelete by remember { mutableStateOf<Sale?>(null) }
+    val showPurchases = uiState.tab == TransactionsTab.PURCHASES
 
     Box(
         modifier = modifier
@@ -106,10 +120,32 @@ fun TransactionsScreen(
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = if (uiState.purchases.isEmpty()) {
-                        stringResource(id = R.string.transactions_subtitle)
-                    } else {
+                    text = stringResource(id = R.string.transactions_subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(14.dp))
+                SegmentedPills(
+                    options = TransactionsTab.entries,
+                    selected = uiState.tab,
+                    optionLabel = {
+                        stringResource(
+                            id = if (it == TransactionsTab.PURCHASES) {
+                                R.string.transactions_tab_purchases
+                            } else {
+                                R.string.transactions_tab_sales
+                            }
+                        )
+                    },
+                    onSelect = onTabChange,
+                    modifier = Modifier.testTag(TestTags.TRANSACTION_TABS)
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                Text(
+                    text = if (showPurchases) {
                         stringResource(id = R.string.holdings_count, uiState.purchases.size)
+                    } else {
+                        stringResource(id = R.string.sales_count, uiState.sales.size)
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -127,7 +163,7 @@ fun TransactionsScreen(
                     onRetry = {}
                 )
 
-                uiState.purchases.isEmpty() -> Box(
+                showPurchases && uiState.purchases.isEmpty() -> Box(
                     modifier = Modifier.padding(horizontal = 18.dp)
                 ) {
                     EmptyStateCard(
@@ -138,7 +174,18 @@ fun TransactionsScreen(
                     )
                 }
 
-                else -> LazyColumn(
+                !showPurchases && uiState.sales.isEmpty() -> Box(
+                    modifier = Modifier.padding(horizontal = 18.dp)
+                ) {
+                    EmptyStateCard(
+                        title = stringResource(id = R.string.sales_empty_title),
+                        message = stringResource(id = R.string.sales_empty_body),
+                        actionLabel = stringResource(id = R.string.sales_empty_action),
+                        onAction = onAddSale
+                    )
+                }
+
+                showPurchases -> LazyColumn(
                     contentPadding = PaddingValues(
                         start = 18.dp,
                         end = 18.dp,
@@ -151,7 +198,25 @@ fun TransactionsScreen(
                         PurchaseRow(
                             purchase = purchase,
                             onClick = { onEditPurchase(purchase.id) },
-                            onDelete = { pendingDelete = purchase }
+                            onDelete = { pendingPurchaseDelete = purchase }
+                        )
+                    }
+                }
+
+                else -> LazyColumn(
+                    contentPadding = PaddingValues(
+                        start = 18.dp,
+                        end = 18.dp,
+                        top = 4.dp,
+                        bottom = 96.dp
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(items = uiState.sales, key = { it.id }) { sale ->
+                        SaleRow(
+                            sale = sale,
+                            onClick = { onEditSale(sale.id) },
+                            onDelete = { pendingSaleDelete = sale }
                         )
                     }
                 }
@@ -160,39 +225,68 @@ fun TransactionsScreen(
 
         if (!uiState.isLoading && !uiState.hasError) {
             FloatingActionButton(
-                onClick = onAddPurchase,
+                onClick = if (showPurchases) onAddPurchase else onAddSale,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(20.dp)
-                    .testTag(TestTags.ACTION_ADD_PURCHASE),
+                    .testTag(TestTags.ACTION_ADD_TRANSACTION),
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary
             ) {
                 Icon(
                     imageVector = Icons.Outlined.Add,
-                    contentDescription = stringResource(id = R.string.transactions_add)
+                    contentDescription = stringResource(
+                        id = if (showPurchases) {
+                            R.string.transactions_add
+                        } else {
+                            R.string.transactions_add_sale
+                        }
+                    )
                 )
             }
         }
     }
 
-    pendingDelete?.let { purchase ->
+    pendingPurchaseDelete?.let { purchase ->
         AlertDialog(
-            onDismissRequest = { pendingDelete = null },
+            onDismissRequest = { pendingPurchaseDelete = null },
             title = { Text(text = stringResource(id = R.string.transaction_delete_title)) },
             text = { Text(text = stringResource(id = R.string.transaction_delete_body)) },
             confirmButton = {
                 TextButton(
                     onClick = {
-                        onDelete(purchase.id)
-                        pendingDelete = null
+                        onDeletePurchase(purchase.id)
+                        pendingPurchaseDelete = null
                     }
                 ) {
                     Text(text = stringResource(id = R.string.action_delete))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { pendingDelete = null }) {
+                TextButton(onClick = { pendingPurchaseDelete = null }) {
+                    Text(text = stringResource(id = R.string.action_cancel))
+                }
+            }
+        )
+    }
+
+    pendingSaleDelete?.let { sale ->
+        AlertDialog(
+            onDismissRequest = { pendingSaleDelete = null },
+            title = { Text(text = stringResource(id = R.string.sale_delete_title)) },
+            text = { Text(text = stringResource(id = R.string.sale_delete_body)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onDeleteSale(sale.id)
+                        pendingSaleDelete = null
+                    }
+                ) {
+                    Text(text = stringResource(id = R.string.action_delete))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingSaleDelete = null }) {
                     Text(text = stringResource(id = R.string.action_cancel))
                 }
             }
@@ -218,8 +312,56 @@ private fun PurchaseRow(
     onClick: () -> Unit,
     onDelete: () -> Unit
 ) {
-    val colors = AppThemeColors
     val isGold = purchase.metal == MetalType.GOLD
+    val purity = purityLabel(purchase.metal, purchase.purity, purchase.customPurityPercent)
+    val summary = weightSummary(purchase.quantity, purchase.unit, purchase.metal, purity)
+
+    TransactionRow(
+        isGold = isGold,
+        summary = summary,
+        dateEpochDay = purchase.purchaseDateEpochDay,
+        notes = purchase.notes,
+        amount = PriceFormatter.formatAmount(purchase.totalCost, purchase.currency.code),
+        deleteLabel = stringResource(id = R.string.transaction_delete),
+        onClick = onClick,
+        onDelete = onDelete
+    )
+}
+
+@Composable
+private fun SaleRow(
+    sale: Sale,
+    onClick: () -> Unit,
+    onDelete: () -> Unit
+) {
+    val isGold = sale.metal == MetalType.GOLD
+    val purity = purityLabel(sale.metal, sale.purity, sale.customPurityPercent)
+    val summary = weightSummary(sale.quantity, sale.unit, sale.metal, purity)
+
+    TransactionRow(
+        isGold = isGold,
+        summary = summary,
+        dateEpochDay = sale.saleDateEpochDay,
+        notes = sale.notes,
+        amount = PriceFormatter.formatAmount(sale.netAmount, sale.currency.code),
+        deleteLabel = stringResource(id = R.string.sale_delete),
+        onClick = onClick,
+        onDelete = onDelete
+    )
+}
+
+@Composable
+private fun TransactionRow(
+    isGold: Boolean,
+    summary: String,
+    dateEpochDay: Long,
+    notes: String,
+    amount: String,
+    deleteLabel: String,
+    onClick: () -> Unit,
+    onDelete: () -> Unit
+) {
+    val colors = AppThemeColors
     val accent = if (isGold) colors.gold else colors.silver
     val soft = if (isGold) colors.goldSoft else colors.silverSoft
 
@@ -248,18 +390,18 @@ private fun PurchaseRow(
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = purchaseSummaryLine(purchase),
+                    text = summary,
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = DateUtils.formatDay(purchase.purchaseDateEpochDay),
+                    text = DateUtils.formatDay(dateEpochDay),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                if (purchase.notes.isNotBlank()) {
+                if (notes.isNotBlank()) {
                     Text(
-                        text = purchase.notes,
+                        text = notes,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -270,17 +412,14 @@ private fun PurchaseRow(
             Spacer(modifier = Modifier.width(8.dp))
             Column(horizontalAlignment = Alignment.End) {
                 Text(
-                    text = PriceFormatter.formatAmount(
-                        value = purchase.totalCost,
-                        currencyCode = purchase.currency.code
-                    ),
+                    text = amount,
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 IconButton(onClick = onDelete) {
                     Icon(
                         imageVector = Icons.Outlined.Delete,
-                        contentDescription = stringResource(id = R.string.transaction_delete),
+                        contentDescription = deleteLabel,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp)
                     )
@@ -291,25 +430,34 @@ private fun PurchaseRow(
 }
 
 @Composable
-private fun purchaseSummaryLine(purchase: Purchase): String {
-    val unitLabel = when (purchase.unit) {
+private fun weightSummary(
+    quantity: Double,
+    unit: WeightUnit,
+    metal: MetalType,
+    purity: String?
+): String {
+    val unitLabel = when (unit) {
         WeightUnit.GRAM -> stringResource(id = R.string.unit_gram_short)
         WeightUnit.TOLA -> stringResource(id = R.string.unit_tola_short)
         WeightUnit.TROY_OUNCE -> stringResource(id = R.string.unit_troy_ounce_short)
     }
-    val weight = PriceFormatter.formatWeight(purchase.quantity, unitLabel)
+    val weight = PriceFormatter.formatWeight(quantity, unitLabel)
     val metalName = stringResource(
-        id = if (purchase.metal == MetalType.GOLD) R.string.metal_gold else R.string.metal_silver
+        id = if (metal == MetalType.GOLD) R.string.metal_gold else R.string.metal_silver
     )
-    val purity = when {
-        purchase.metal != MetalType.GOLD -> null
-        purchase.purity == GoldPurity.CUSTOM ->
-            purchase.customPurityPercent?.let { "${trimNumber(it)}%" }
-
-        purchase.purity?.karat != null -> "${purchase.purity.karat}K"
-        else -> null
-    }
     return if (purity == null) "$weight $metalName" else "$weight $metalName \u00b7 $purity"
+}
+
+@Composable
+private fun purityLabel(
+    metal: MetalType,
+    purity: GoldPurity?,
+    customPercent: Double?
+): String? = when {
+    metal != MetalType.GOLD -> null
+    purity == GoldPurity.CUSTOM -> customPercent?.let { "${trimNumber(it)}%" }
+    purity?.karat != null -> "${purity.karat}K"
+    else -> null
 }
 
 private fun trimNumber(value: Double): String =

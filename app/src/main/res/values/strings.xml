@@ -54,7 +54,7 @@
 
     <!-- Portfolio screen -->
     <string name="portfolio_title">Portfolio</string>
-    <string name="portfolio_subtitle">Holdings built from your purchase records.</string>
+    <string name="portfolio_subtitle">Remaining holdings after your sales.</string>
     <string name="portfolio_total_invested">Total invested</string>
     <string name="portfolio_gross_weight">Gross weight</string>
     <string name="portfolio_fine_weight">Fine weight</string>
@@ -68,7 +68,7 @@
 
     <!-- Transactions screen -->
     <string name="transactions_title">Transactions</string>
-    <string name="transactions_subtitle">Every saved purchase, newest first.</string>
+    <string name="transactions_subtitle">Purchases and sales are kept apart.</string>
     <string name="transactions_add">Add purchase</string>
     <string name="transactions_empty_title">No transactions yet</string>
     <string name="transactions_empty_body">Your gold and silver purchases will appear here.</string>
@@ -121,6 +121,37 @@
     <string name="unit_tola_short">tola</string>
     <string name="unit_troy_ounce_short">oz t</string>
     <string name="purity_custom">Custom</string>
+
+    <!-- Sales -->
+    <string name="transactions_tab_purchases">Purchases</string>
+    <string name="transactions_tab_sales">Sales</string>
+    <string name="transactions_add_sale">Add sale</string>
+    <string name="sales_count">%1$d sales</string>
+    <string name="sales_empty_title">No sales yet</string>
+    <string name="sales_empty_body">Gold and silver sales you record will appear here.</string>
+    <string name="sales_empty_action">Record your first sale</string>
+    <string name="sale_add_title">Add sale</string>
+    <string name="sale_edit_title">Edit sale</string>
+    <string name="sale_quantity">Quantity to sell</string>
+    <string name="sale_available">Available: %1$s</string>
+    <string name="sale_rate">Sale rate</string>
+    <string name="sale_date">Sale date</string>
+    <string name="sale_fees">Additional fees (optional)</string>
+    <string name="sale_notes">Notes (optional)</string>
+    <string name="sale_fees_note">Fees are taken out of the gross amount.</string>
+    <string name="sale_gross_amount">Gross amount</string>
+    <string name="sale_net_proceeds">Net proceeds</string>
+    <string name="sale_loading">Loading sale…</string>
+    <string name="sale_not_found">This sale no longer exists.</string>
+    <string name="sale_save_error">Could not save. Try again.</string>
+    <string name="sale_delete_title">Delete this sale?</string>
+    <string name="sale_delete_body">This sale will be removed permanently. Your purchases stay.</string>
+    <string name="sale_delete">Delete sale</string>
+    <string name="action_save_sale">Save sale</string>
+    <string name="holdings_sold_grams">Sold</string>
+    <string name="holdings_note_sales">Remaining totals from your saved purchases and sales.</string>
+    <string name="form_error_holdings">More than your available holdings</string>
+    <string name="form_error_fees_high">Fees cannot be more than the gross amount</string>
 
     <!-- Later-phase screens -->
     <string name="phase_two_label">Phase 3</string>

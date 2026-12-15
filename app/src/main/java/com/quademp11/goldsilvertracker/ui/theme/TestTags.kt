@@ -16,7 +16,13 @@ object TestTags {
     const val SCREEN_SETTINGS = "screen_settings"
     const val SCREEN_PURCHASE_FORM = "screen_purchase_form"
     const val ACTION_ADD_PURCHASE = "action_add_purchase"
+    const val ACTION_ADD_TRANSACTION = "action_add_transaction"
     const val ACTION_SAVE_PURCHASE = "action_save_purchase"
     const val FIELD_QUANTITY = "field_quantity"
     const val FIELD_RATE = "field_rate"
+    const val TRANSACTION_TABS = "transaction_tabs"
+    const val SCREEN_SALE_FORM = "screen_sale_form"
+    const val ACTION_SAVE_SALE = "action_save_sale"
+    const val FIELD_SALE_QUANTITY = "field_sale_quantity"
+    const val FIELD_SALE_RATE = "field_sale_rate"
 }

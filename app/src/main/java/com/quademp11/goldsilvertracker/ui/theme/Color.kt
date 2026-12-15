@@ -5,40 +5,48 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-val GoldPrimary = Color(0xFFB08D2B)
-val GoldOnPrimary = Color(0xFFFFFFFF)
-val GoldContainer = Color(0xFFF4E3B0)
-val GoldOnContainer = Color(0xFF3C2F00)
-val GoldDark = Color(0xFFE3C377)
+// Official brand palette
+val EmeraldPrimary = Color(0xFF06291D)
+val EmeraldSecondary = Color(0xFF102F25)
+val MetallicGold = Color(0xFFD5A936)
+val LightGold = Color(0xFFF5C84C)
+val SilverMetal = Color(0xFFC8D0D5)
+val WarmIvory = Color(0xFFF5F1E7)
+val ProfitGreen = Color(0xFF20B875)
+val LossRed = Color(0xFFD95757)
+val BrandWhite = Color(0xFFFFFFFF)
 
-val SilverSecondary = Color(0xFF5F6368)
-val SilverContainer = Color(0xFFE2E2E6)
-val SilverOnContainer = Color(0xFF1B1B1F)
-val SilverDark = Color(0xFFC7CBD1)
+// Compatibility aliases used by the existing UI
+val GoldPrimary = MetallicGold
+val GoldOnPrimary = BrandWhite
+val GoldContainer = LightGold
+val GoldOnContainer = EmeraldPrimary
+val GoldDark = LightGold
 
-val AppBackgroundLight = Color(0xFFFBF7F0)
-val AppSurfaceLight = Color(0xFFFFFDF9)
-val AppBackgroundDark = Color(0xFF121110)
-val AppSurfaceDark = Color(0xFF1B1915)
+val SilverSecondary = SilverMetal
+val SilverContainer = Color(0xFFE5E9EC)
+val SilverOnContainer = EmeraldPrimary
+val SilverDark = SilverMetal
 
-val PositiveGreen = Color(0xFF1B7F53)
-val NegativeRed = Color(0xFFB3261E)
-val PositiveGreenDark = Color(0xFF5FD39A)
-val NegativeRedDark = Color(0xFFF2B8B5)
+val AppBackgroundLight = WarmIvory
+val AppSurfaceLight = BrandWhite
+val AppBackgroundDark = EmeraldPrimary
+val AppSurfaceDark = EmeraldSecondary
 
-val HeroTop = Color(0xFF26200F)
-val HeroBottom = Color(0xFF16130C)
-val HeroBorder = Color(0xFF3B321D)
-val HeroText = Color(0xFFF8F2E4)
-val HeroMuted = Color(0xFFCFC2A6)
+val PositiveGreen = ProfitGreen
+val NegativeRed = LossRed
+val PositiveGreenDark = ProfitGreen
+val NegativeRedDark = LossRed
 
-val LightBorder = Color(0xFFE8E1D4)
-val DarkBorder = Color(0xFF2F2B23)
+val HeroTop = EmeraldPrimary
+val HeroBottom = EmeraldSecondary
+val HeroBorder = MetallicGold
+val HeroText = WarmIvory
+val HeroMuted = SilverMetal
 
-/**
- * Extra colours that Material 3 has no slot for: metal accents, profit and loss
- * shades, and the dark hero card used by the portfolio overview.
- */
+val LightBorder = Color(0xFFD9D2C3)
+val DarkBorder = Color(0xFF1F3B31)
+
 @Immutable
 data class AppColors(
     val gold: Color,
@@ -61,7 +69,7 @@ val LightAppColors = AppColors(
     onGold = GoldOnPrimary,
     goldSoft = GoldContainer,
     silver = SilverSecondary,
-    onSilver = Color.White,
+    onSilver = EmeraldPrimary,
     silverSoft = SilverContainer,
     positive = PositiveGreen,
     negative = NegativeRed,
@@ -74,18 +82,18 @@ val LightAppColors = AppColors(
 
 val DarkAppColors = AppColors(
     gold = GoldDark,
-    onGold = Color(0xFF221A00),
+    onGold = EmeraldPrimary,
     goldSoft = Color(0xFF3B3117),
     silver = SilverDark,
-    onSilver = Color(0xFF1B1B1F),
-    silverSoft = Color(0xFF2A2C30),
+    onSilver = EmeraldPrimary,
+    silverSoft = Color(0xFF1F3B31),
     positive = PositiveGreenDark,
     negative = NegativeRedDark,
     border = DarkBorder,
-    elevatedSurface = Color(0xFF232019),
-    heroGradient = listOf(Color(0xFF2B2414), Color(0xFF17140C)),
-    onHero = HeroText,
-    onHeroMuted = HeroMuted
+    elevatedSurface = AppSurfaceDark,
+    heroGradient = listOf(EmeraldPrimary, EmeraldSecondary),
+    onHero = WarmIvory,
+    onHeroMuted = SilverMetal
 )
 
 val LocalAppColors = staticCompositionLocalOf { LightAppColors }

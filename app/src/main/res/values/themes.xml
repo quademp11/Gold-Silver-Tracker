@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.GoldSilverTracker" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <style name="Theme.GoldSilverTracker.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#06291D</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_logo</item>
+        <item name="windowSplashScreenIconBackgroundColor">#06291D</item>
+        <item name="postSplashScreenTheme">@style/Theme.GoldSilverTracker</item>
+    </style>
 </resources>

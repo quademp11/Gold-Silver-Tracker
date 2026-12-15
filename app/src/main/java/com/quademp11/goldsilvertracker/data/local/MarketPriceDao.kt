@@ -30,6 +30,9 @@ interface MarketPriceSnapshotDao {
     @Query("SELECT * FROM market_price_snapshots WHERE market = :market AND metal = :metal ORDER BY recordedAtEpochMillis DESC")
     fun observe(market: String, metal: String): Flow<List<MarketPriceSnapshotEntity>>
 
+    @Query("SELECT * FROM market_price_snapshots WHERE market = :market AND metal = :metal ORDER BY recordedAtEpochMillis DESC LIMIT 50")
+    suspend fun getRecent(market: String, metal: String): List<MarketPriceSnapshotEntity>
+
     @Query("SELECT COUNT(*) FROM market_price_snapshots")
     suspend fun count(): Int
 }

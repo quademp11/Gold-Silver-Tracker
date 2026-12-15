@@ -8,8 +8,8 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
-    entities = [PurchaseEntity::class, SaleEntity::class, MarketPriceEntity::class, MarketPriceSnapshotEntity::class],
-    version = 3,
+    entities = [PurchaseEntity::class, SaleEntity::class, MarketPriceEntity::class, MarketPriceSnapshotEntity::class, AlertRuleEntity::class, AlertHistoryEntity::class],
+    version = 4,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -21,6 +21,10 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun marketPriceDao(): MarketPriceDao
 
     abstract fun marketPriceSnapshotDao(): MarketPriceSnapshotDao
+
+    abstract fun alertRuleDao(): AlertRuleDao
+
+    abstract fun alertHistoryDao(): AlertHistoryDao
 
     companion object {
         const val DATABASE_NAME = "gold_silver_tracker.db"
@@ -120,6 +124,42 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `alert_rules` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`type` TEXT NOT NULL, " +
+                        "`metal` TEXT, " +
+                        "`market` TEXT, " +
+                        "`currency` TEXT NOT NULL, " +
+                        "`unit` TEXT NOT NULL, " +
+                        "`targetPrice` REAL, " +
+                        "`percentThreshold` REAL, " +
+                        "`windowMinutes` INTEGER, " +
+                        "`cooldownMinutes` INTEGER NOT NULL, " +
+                        "`enabled` INTEGER NOT NULL, " +
+                        "`createdAt` INTEGER NOT NULL, " +
+                        "`updatedAt` INTEGER NOT NULL)"
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `alert_history` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`ruleId` INTEGER NOT NULL, " +
+                        "`triggeredAt` INTEGER NOT NULL, " +
+                        "`metal` TEXT, " +
+                        "`market` TEXT, " +
+                        "`price` REAL, " +
+                        "`changePercent` REAL, " +
+                        "`message` TEXT NOT NULL)"
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_alert_rules_enabled` ON `alert_rules` (`enabled`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_alert_rules_type` ON `alert_rules` (`type`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_alert_history_ruleId` ON `alert_history` (`ruleId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_alert_history_triggeredAt` ON `alert_history` (`triggeredAt`)")
+            }
+        }
+
         @Volatile
         private var instance: AppDatabase? = null
 
@@ -130,7 +170,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     DATABASE_NAME
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                     .build()
                     .also { instance = it }
             }

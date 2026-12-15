@@ -18,6 +18,7 @@ import com.quademp11.goldsilvertracker.ui.portfolio.PortfolioRoute
 import com.quademp11.goldsilvertracker.ui.purchase.PurchaseFormRoute
 import com.quademp11.goldsilvertracker.ui.sale.SaleFormRoute
 import com.quademp11.goldsilvertracker.ui.theme.TestTags
+import com.quademp11.goldsilvertracker.ui.alerts.AlertsRoute
 import com.quademp11.goldsilvertracker.ui.transactions.TransactionsRoute
 
 @Composable
@@ -81,13 +82,7 @@ fun AppNavHost(
             )
         }
         composable(AppDestination.ALERTS.route) {
-            PlaceholderScreen(
-                title = stringResource(id = R.string.alerts_title),
-                message = stringResource(id = R.string.alerts_placeholder),
-                icon = Icons.Outlined.Notifications,
-                testTag = TestTags.SCREEN_ALERTS,
-                footnote = stringResource(id = R.string.phase_two_label)
-            )
+            AlertsRoute()
         }
         composable(AppDestination.SETTINGS.route) {
             PlaceholderScreen(

@@ -6,9 +6,12 @@ import com.quademp11.goldsilvertracker.data.local.MarketPriceEntity
 import com.quademp11.goldsilvertracker.data.local.toDomain
 import com.quademp11.goldsilvertracker.data.local.toEntity
 import com.quademp11.goldsilvertracker.data.local.toDomain
+import com.quademp11.goldsilvertracker.data.model.Currency
 import com.quademp11.goldsilvertracker.data.model.Market
 import com.quademp11.goldsilvertracker.data.model.MetalPrice
 import com.quademp11.goldsilvertracker.data.model.MetalType
+import com.quademp11.goldsilvertracker.domain.AlertMarket
+import com.quademp11.goldsilvertracker.domain.PriceSnapshot
 import com.quademp11.goldsilvertracker.data.remote.MarketPriceProviders
 import com.quademp11.goldsilvertracker.data.remote.NetworkModule
 import com.quademp11.goldsilvertracker.domain.ExchangeRateSnapshot
@@ -70,6 +73,21 @@ class RoomMarketPriceRepository(
         val entities = marketPriceDao.getAllForMarket(marketKey)
         return entities.map { it.toDomain() }
             .map { it.copy(isStale = true) }
+    }
+
+    suspend fun getRecentSnapshots(market: Market, metal: MetalType): List<PriceSnapshot> {
+        return withContext(Dispatchers.IO) {
+            snapshotDao.getRecent(market.name, metal.name).map { e ->
+                PriceSnapshot(
+                    market = if (market == Market.PAKISTAN_LOCAL) AlertMarket.PAKISTAN else AlertMarket.INTERNATIONAL,
+                    metal = metal,
+                    pricePerUnit = e.pricePerGram ?: 0.0,
+                    currency = Currency.valueOf(e.currencyCode ?: "PKR"),
+                    source = e.source ?: "",
+                    recordedAtMillis = e.recordedAtEpochMillis
+                )
+            }
+        }
     }
 
     override suspend fun getLatest(): ExchangeRateSnapshot? {

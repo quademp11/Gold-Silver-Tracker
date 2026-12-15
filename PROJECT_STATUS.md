@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: Phase 6 — Automatic Background Market Updates.
+Last updated: Phase 7 — Price Alerts, Portfolio Alerts and Surge/Crash Detection.
 
 ## Done
 
@@ -166,6 +166,18 @@ and uploads the APK as an artifact.
 - Total invested is not reduced after a sale, and realised profit is not shown.
 - No migration path beyond version 2 yet.
 - No import or export of transaction records.
+
+### Phase 7 — Price Alerts, Portfolio Alerts and Surge/Crash Detection
+
+- Room tables `alert_rules` and `alert_history` (DB v4, migration 3 to 4).
+- Alert types: target above/below, surge/crash, portfolio P/L amount/percent.
+- Surge/crash detection using timestamped snapshots with configurable windows
+  (15m, 30m, 1h, 4h, 12h, 24h) and thresholds (1,2,3,5,10, custom).
+- Cooldown and duplicate prevention in `AlertEvaluator`.
+- Android notification channels, permission handling, history storage.
+- Alerts screen with active rules, toggles, delete and history.
+- Worker evaluates alerts after each successful market update.
+- 11 new tests in `AlertEvaluatorTest`.
 
 ### Phase 6 — Automatic Background Market Updates
 

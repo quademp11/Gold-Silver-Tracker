@@ -6,9 +6,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import com.quademp11.goldsilvertracker.data.local.AppDatabase
+import com.quademp11.goldsilvertracker.data.repository.AlertRepository
 import com.quademp11.goldsilvertracker.data.repository.ExchangeRateRepository
 import com.quademp11.goldsilvertracker.data.repository.MetalPriceRepository
 import com.quademp11.goldsilvertracker.data.repository.PortfolioRepository
+import com.quademp11.goldsilvertracker.data.repository.RoomAlertRepository
 import com.quademp11.goldsilvertracker.data.repository.RoomMarketPriceRepository
 import com.quademp11.goldsilvertracker.data.repository.PurchaseRepository
 import com.quademp11.goldsilvertracker.data.repository.RoomPortfolioRepository
@@ -39,6 +41,10 @@ class AppContainer(context: Context) {
 
     val exchangeRateRepository: ExchangeRateRepository by lazy {
         marketPriceRepository as ExchangeRateRepository
+    }
+
+    val alertRepository: AlertRepository by lazy {
+        RoomAlertRepository(database.alertRuleDao(), database.alertHistoryDao())
     }
 }
 

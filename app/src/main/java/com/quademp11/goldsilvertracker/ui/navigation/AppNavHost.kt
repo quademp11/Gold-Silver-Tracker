@@ -21,6 +21,7 @@ import com.quademp11.goldsilvertracker.ui.theme.TestTags
 import com.quademp11.goldsilvertracker.ui.alerts.AlertsRoute
 import com.quademp11.goldsilvertracker.ui.analytics.AnalyticsRoute
 import com.quademp11.goldsilvertracker.ui.settings.OverlaySettingsScreen
+import com.quademp11.goldsilvertracker.ui.settings.SettingsScreen
 import com.quademp11.goldsilvertracker.ui.transactions.TransactionsRoute
 
 @Composable
@@ -90,7 +91,7 @@ fun AppNavHost(
             AnalyticsRoute()
         }
         composable(AppDestination.SETTINGS.route) {
-            OverlaySettingsScreen()
+            SettingsScreen()
         }
     }
 }

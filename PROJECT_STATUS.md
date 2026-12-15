@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: Phase 10 — Portfolio Analytics & Performance Charts.
+Last updated: Phase 11 — Complete Backup & Restore System.
 
 ## Done
 
@@ -166,6 +166,14 @@ and uploads the APK as an artifact.
 - Total invested is not reduced after a sale, and realised profit is not shown.
 - No migration path beyond version 2 yet.
 - No import or export of transaction records.
+
+### Phase 11 — Complete Backup & Restore System
+
+- Versioned JSON backup format with purchases, sales, alert rules, overlay prefs.
+- Export via SAF and import with validation, preview, replace/merge restore.
+- Database transaction for restore; rollback on failure.
+- Backup screen under Settings.
+- 4 new tests in BackupManagerTest.
 
 ### Phase 10 — Portfolio Analytics & Performance Charts
 

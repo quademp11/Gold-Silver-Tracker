@@ -19,9 +19,9 @@ import com.quademp11.goldsilvertracker.data.repository.RoomSaleRepository
 import com.quademp11.goldsilvertracker.data.repository.SaleRepository
 
 /** Holds the database and repositories for the whole app. */
-class AppContainer(context: Context) {
+class AppContainer(val applicationContext: Context) {
 
-    private val database: AppDatabase by lazy { AppDatabase.getInstance(context) }
+    val database: AppDatabase by lazy { AppDatabase.getInstance(applicationContext) }
 
     val purchaseRepository: PurchaseRepository by lazy {
         RoomPurchaseRepository(database.purchaseDao())

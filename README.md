@@ -3,7 +3,7 @@
 A native Android app to record gold and silver purchases and sales, and follow
 your remaining holdings.
 
-**Current state: Phase 10. Portfolio analytics and charts are done.**
+**Current state: Phase 11. Backup and restore is done.**
 Purchases and sales are saved in a local Room database and stay on the device.
 Pakistan local rates come from SarafaRate (PKR per tola, no key). International
 spot prices come from GoldPrice.dev (USD per troy ounce, delayed 15 minutes on
@@ -175,3 +175,12 @@ app/src/main/java/com/quademp11/goldsilvertracker/
 
 The widget updates after successful market refreshes and on its periodic
 schedule. Offline data is marked stale.
+
+## Backup and restore
+
+1. Open Settings.
+2. Tap "Export backup" and choose a location.
+3. To restore, tap "Import backup", select a JSON file, review the preview.
+4. Choose "Replace existing data" or "Merge data".
+
+Backup files use a versioned JSON format. Invalid or corrupted files are rejected.

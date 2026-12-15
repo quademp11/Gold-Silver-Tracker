@@ -116,7 +116,10 @@ class DashboardViewModel(
 
     companion object {
         fun factory(container: AppContainer): ViewModelProvider.Factory = viewModelFactory {
-            initializer { DashboardViewModel(portfolioRepository = container.portfolioRepository) }
+            initializer { DashboardViewModel(
+                priceRepository = container.marketPriceRepository,
+                portfolioRepository = container.portfolioRepository
+            ) }
         }
     }
 

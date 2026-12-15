@@ -3,12 +3,13 @@
 A native Android app to record gold and silver purchases and sales, and follow
 your remaining holdings.
 
-**Current state: Phase 4. Financial calculation engine is done.** Purchases and
-sales are saved in a local Room database and stay on the device. A testable
-financial engine now computes weighted average cost, realized profit/loss,
-remaining cost basis and unrealized profit/loss when a market rate is supplied.
-No price API is connected yet, so market rates stay "Rate unavailable" and
-unrealized figures stay unavailable unless a rate is provided.
+**Current state: Phase 5. Real market price API integration is done.**
+Purchases and sales are saved in a local Room database and stay on the device.
+Pakistan local rates come from SarafaRate (PKR per tola, no key). International
+spot prices come from GoldPrice.dev (USD per troy ounce, delayed 15 minutes on
+the free plan). USD/PKR conversion uses ExchangeRate-API open access. Prices
+are cached in Room with timestamps and stale indicators. No API keys are
+committed.
 
 ## Features
 

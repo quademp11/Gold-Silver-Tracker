@@ -41,6 +41,9 @@
     <string name="rate_not_updated">Not yet updated</string>
     <string name="rate_unavailable">Rate unavailable</string>
     <string name="rate_unavailable_note">A real price source is needed before rates can show.</string>
+    <string name="rate_source">Source: %1$s</string>
+    <string name="rate_stale">Cached (offline or stale)</string>
+    <string name="rate_delayed">Delayed by %1$d minutes</string>
     <string name="rate_error">Could not load rate</string>
     <string name="rate_no_change">No change data</string>
     <string name="action_retry">Retry</string>

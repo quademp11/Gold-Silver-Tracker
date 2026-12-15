@@ -10,7 +10,10 @@ data class MetalPrice(
     val pricePerTola: Double? = null,
     val dailyChangePercent: Double? = null,
     val lastUpdatedEpochMillis: Long? = null,
-    val currencyCode: String? = null
+    val currencyCode: String? = null,
+    val source: String? = null,
+    val isStale: Boolean = false,
+    val delayedMinutes: Int? = null
 ) {
     val hasRate: Boolean
         get() = pricePerGram != null || pricePerTola != null

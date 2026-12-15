@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: Phase 4 — Financial Calculation Engine.
+Last updated: Phase 5 — Real Market Price API Integration.
 
 ## Done
 
@@ -167,7 +167,20 @@ and uploads the APK as an artifact.
 - No migration path beyond version 2 yet.
 - No import or export of transaction records.
 
+### Phase 5 — Real Market Price API Integration
+
+- Providers: `data/remote` with Retrofit for SarafaRate (Pakistan, PKR),
+  GoldPrice.dev (international, USD) and ExchangeRate-API (USD/PKR).
+- Parsing with BigDecimal-friendly string prices; unit conversions to grams.
+- Room cache: `market_prices` and `market_price_snapshots` tables (DB v3,
+  migration 2 to 3). Offline cached rates shown with stale indicator.
+- Market selector switches Pakistan/International; cards show per gram, per
+  tola, change, source, timestamp, stale/delayed state.
+- Financial engine remains the single source for portfolio valuation.
+- Attribution: SarafaRate and ExchangeRate-API require attribution.
+- 6 new tests in `MarketPriceProvidersTest`.
+
 ## Next phases
 
-1. Phase 5 — price source for both markets, live market value, alerts and charts.
-2. Later — settings, import/export.
+1. Phase 6 — alerts, settings, charts and historical analysis.
+2. Later — import/export.

@@ -172,5 +172,20 @@ fun MetalPriceCard(
             value = updatedText,
             isPlaceholder = quote?.lastUpdatedEpochMillis == null
         )
+        if (quote?.source != null) {
+            Spacer(modifier = Modifier.height(6.dp))
+            ValueRow(
+                label = stringResource(id = R.string.rate_source, quote.source),
+                value = if (quote.isStale) stringResource(id = R.string.rate_stale) else ""
+            )
+        }
+        if (quote?.delayedMinutes != null && quote.delayedMinutes > 0) {
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = stringResource(id = R.string.rate_delayed, quote.delayedMinutes),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
     }
 }

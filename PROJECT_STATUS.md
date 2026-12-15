@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: Phase 8 — Floating Live Market & Profit Overlay.
+Last updated: Phase 9 — Android Home-Screen Gold & Silver Tracker Widget.
 
 ## Done
 
@@ -166,6 +166,15 @@ and uploads the APK as an artifact.
 - Total invested is not reduced after a sale, and realised profit is not shown.
 - No migration path beyond version 2 yet.
 - No import or export of transaction records.
+
+### Phase 9 — Android Home-Screen Gold & Silver Tracker Widget
+
+- AppWidget provider with small/medium/large layout support via resizing.
+- Displays Pakistan and international gold/silver rates, portfolio value, P/L,
+  last updated, stale indicator.
+- Updates on market refresh, manual refresh, and periodic schedule.
+- Tapping opens the main app; refresh action via PendingIntent.
+- 3 new tests in WidgetDataFactoryTest.
 
 ### Phase 8 — Floating Live Market & Profit Overlay
 

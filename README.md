@@ -3,7 +3,7 @@
 A native Android app to record gold and silver purchases and sales, and follow
 your remaining holdings.
 
-**Current state: Phase 8. Floating live market and profit overlay is done.**
+**Current state: Phase 9. Home-screen widget is done.**
 Purchases and sales are saved in a local Room database and stay on the device.
 Pakistan local rates come from SarafaRate (PKR per tola, no key). International
 spot prices come from GoldPrice.dev (USD per troy ounce, delayed 15 minutes on
@@ -163,3 +163,15 @@ app/src/main/java/com/quademp11/goldsilvertracker/
 ## Next steps
 
 - Phase 5: price source for both markets, live market value, alerts and charts.
+
+## Home-screen widget
+
+1. Long-press the home screen.
+2. Open the Widgets menu.
+3. Find "Gold & Silver Tracker".
+4. Drag the widget to the home screen.
+5. Tap the widget to open the app.
+6. Tap "Refresh" to update from cached data.
+
+The widget updates after successful market refreshes and on its periodic
+schedule. Offline data is marked stale.

@@ -28,6 +28,7 @@ class MarketUpdateWorker(
             container.exchangeRateRepository.getLatest()
 
             evaluateAlerts(container, pakistanPrices, intlPrices)
+            com.quademp11.goldsilvertracker.widget.GoldSilverWidgetProvider.updateAll(applicationContext)
 
             applicationContext
                 .getSharedPreferences("market_update_prefs", Context.MODE_PRIVATE)

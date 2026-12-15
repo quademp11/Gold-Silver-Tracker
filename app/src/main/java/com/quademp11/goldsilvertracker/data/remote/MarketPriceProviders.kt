@@ -59,7 +59,7 @@ object MarketPriceProviders {
         fetchedAtMillis: Long
     ): MetalPrice? {
         val code = if (metal == MetalType.GOLD) "XAU" else "XAG"
-        val sym = response.symbols?.firstOrNull { it.symbol == code } ?: return null
+        val sym = response.symbols?.firstOrNull { it.symbol == code && (it.quoteCurrency == null || it.quoteCurrency == "USD") } ?: response.symbols?.firstOrNull { it.symbol == code } ?: return null
         val priceStr = sym.price ?: return null
         val pricePerOunce = try { java.math.BigDecimal(priceStr).toDouble() } catch (e: Exception) { return null }
         if (!pricePerOunce.isFinite() || pricePerOunce <= 0.0) return null

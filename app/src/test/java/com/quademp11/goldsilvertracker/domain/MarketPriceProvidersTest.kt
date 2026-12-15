@@ -68,6 +68,19 @@ class MarketPriceProvidersTest {
     }
 
     @Test
+    fun `goldprice prefers USD symbol among multiple`() {
+        val resp = GoldPriceResponse(
+            symbols = listOf(
+                GoldPriceSymbol(symbol = "XAU", quoteCurrency = "AUD", price = "5771.63"),
+                GoldPriceSymbol(symbol = "XAU", quoteCurrency = "USD", price = "3720.64")
+            )
+        )
+        val price = MarketPriceProviders.parseGoldPrice(resp, MetalType.GOLD, 1000L)
+        assertEquals("USD", price!!.currencyCode)
+        assertEquals(3720.64 / 31.1034768, price.pricePerGram!!, 0.001)
+    }
+
+    @Test
     fun `exchange rate missing PKR returns null`() {
         val resp = ExchangeRateResponse(result = "success", baseCode = "USD", rates = emptyMap())
         assertNull(MarketPriceProviders.parseExchangeRate(resp))

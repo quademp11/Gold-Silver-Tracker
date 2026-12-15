@@ -193,3 +193,46 @@ Backup files use a versioned JSON format. Invalid or corrupted files are rejecte
 - Create signing config locally only.
 - Build release with `./gradlew :app:assembleRelease` after local signing setup.
 - Verify permissions and overlay/widget behavior on a real device.
+
+## Features
+
+- Gold and silver purchase/sale tracking.
+- Weighted average cost and realized/unrealized P/L.
+- Pakistan and international market prices.
+- USD/PKR exchange rate.
+- Price alerts and notifications.
+- Floating overlay.
+- Home screen widget.
+- Portfolio analytics.
+- Backup and restore.
+
+## APIs
+
+- SarafaRate Pakistan: `https://sarafarate.com/rate.json`
+- GoldPrice.dev international: `https://api.goldprice.dev/v1/prices`
+- ExchangeRate-API: `https://open.er-api.com/v6/latest/USD`
+
+Limitations: live endpoints depend on third-party availability; delayed/stale data is labeled.
+
+## Permissions
+
+- INTERNET, ACCESS_NETWORK_STATE
+- SYSTEM_ALERT_WINDOW (overlay)
+- FOREGROUND_SERVICE, FOREGROUND_SERVICE_DATA_SYNC
+- POST_NOTIFICATIONS
+- RECEIVE_BOOT_COMPLETED
+
+## Manual device test checklist
+
+- Overlay permission and bubble/expanded modes.
+- Widget refresh and stale indicator.
+- Notification permission on Android 13+.
+- Backup export/import via SAF.
+- Restore replace/merge.
+- Boot restore of overlay.
+
+## Known limitations
+
+- No device/emulator tests were run in this environment.
+- Room migration tests are Robolectric-based and may need emulator validation.
+- No cloud sync or automatic backup.

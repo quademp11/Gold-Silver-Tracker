@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.flowOf
  */
 class NoPriceSourceRepository : MetalPriceRepository {
     override suspend fun getPrices(market: Market): List<MetalPrice> = emptyList()
+    override suspend fun getCachedPrices(market: Market): List<MetalPrice> = emptyList()
 }
 
 /** Empty portfolio used by previews and tests. */

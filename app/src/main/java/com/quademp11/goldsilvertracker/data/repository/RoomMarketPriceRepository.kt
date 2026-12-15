@@ -24,6 +24,13 @@ class RoomMarketPriceRepository(
     private val snapshotDao: MarketPriceSnapshotDao
 ) : MetalPriceRepository, ExchangeRateRepository {
 
+    override suspend fun getCachedPrices(market: Market): List<MetalPrice> {
+        return withContext(Dispatchers.IO) {
+            marketPriceDao.getAllForMarket(market.name).map { it.toDomain() }
+                .map { it.copy(isStale = true) }
+        }
+    }
+
     override suspend fun getPrices(market: Market): List<MetalPrice> {
         return withContext(Dispatchers.IO) {
             val marketKey = market.name

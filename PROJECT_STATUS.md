@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: Phase 7 — Price Alerts, Portfolio Alerts and Surge/Crash Detection.
+Last updated: Phase 8 — Floating Live Market & Profit Overlay.
 
 ## Done
 
@@ -166,6 +166,15 @@ and uploads the APK as an artifact.
 - Total invested is not reduced after a sale, and realised profit is not shown.
 - No migration path beyond version 2 yet.
 - No import or export of transaction records.
+
+### Phase 8 — Floating Live Market & Profit Overlay
+
+- Overlay service with foreground notification and WindowManager.
+- Bubble and expanded modes, dragging, persistent position.
+- Settings screen for permission, mode, transparency, size, info toggles.
+- Cached Room data for rates, portfolio summary and P/L.
+- Boot receiver to restore overlay when allowed.
+- 1 new test in OverlayPrefsTest.
 
 ### Phase 7 — Price Alerts, Portfolio Alerts and Surge/Crash Detection
 

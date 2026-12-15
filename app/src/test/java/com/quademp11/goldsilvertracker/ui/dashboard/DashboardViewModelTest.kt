@@ -71,6 +71,7 @@ class DashboardViewModelTest {
         val viewModel = DashboardViewModel(
             priceRepository = object : MetalPriceRepository {
                 override suspend fun getPrices(market: Market) = listOf(price)
+                override suspend fun getCachedPrices(market: Market): List<MetalPrice> = emptyList()
             },
             portfolioRepository = NoHoldingsPortfolioRepository()
         )
@@ -88,6 +89,7 @@ class DashboardViewModelTest {
             priceRepository = object : MetalPriceRepository {
                 override suspend fun getPrices(market: Market): List<MetalPrice> =
                     throw IllegalStateException("no network")
+                override suspend fun getCachedPrices(market: Market): List<MetalPrice> = emptyList()
             }
         )
 

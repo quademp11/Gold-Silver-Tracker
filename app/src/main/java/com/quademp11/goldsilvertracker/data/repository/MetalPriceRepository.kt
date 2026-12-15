@@ -9,4 +9,5 @@ import com.quademp11.goldsilvertracker.data.model.MetalPrice
  */
 interface MetalPriceRepository {
     suspend fun getPrices(market: Market): List<MetalPrice>
+    suspend fun getCachedPrices(market: Market): List<MetalPrice>
 }

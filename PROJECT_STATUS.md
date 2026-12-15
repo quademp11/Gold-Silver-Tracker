@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: Phase 3 — Sales Management.
+Last updated: Phase 4 — Financial Calculation Engine.
 
 ## Done
 
@@ -45,6 +45,29 @@ Last updated: Phase 3 — Sales Management.
   the sold grams per metal.
 - Net proceeds = gross amount minus fees. Fees cannot be more than the gross
   amount. No profit or loss is calculated.
+
+### Phase 4 — Financial Calculation Engine
+
+- Dedicated, testable engine: `domain/FinancialCalculator.kt` (with aliases
+  `FinancialEngine`, `FinanceCalculator`, `ProfitLossCalculator`,
+  `FinancialCalculationEngine`).
+- Weighted average purchase cost per gram, including purchase fees, computed
+  separately for gold and silver and per currency.
+- Realized profit/loss per sale using a moving (weighted) average cost basis,
+  with selling fees subtracted via net proceeds. Partial and full sales supported.
+- Remaining quantity and remaining cost basis updated per sale; historical
+  realized profit/loss is preserved when a later purchase is added.
+- Gold purity matched through `HoldingsCalculator` keys, so the purity factor
+  is never applied twice.
+- Unrealized profit/loss is computed only when a valid market rate (and, where
+  needed, a valid exchange rate snapshot) is supplied; otherwise it is
+  unavailable.
+- PKR and USD are never added together; per-currency maps and an optional
+  combined total that requires valid exchange rates.
+- Portfolio and dashboard now show realized profit/loss alongside investment.
+- `PortfolioRepository.observeFinancialSummary()` exposes the engine result.
+- `ExchangeRate` snapshot model added for currency conversion.
+- 25 new unit tests in `FinancialCalculatorTest`.
 
 ## Data and honesty rules
 
@@ -109,6 +132,9 @@ Unit tests (JVM):
 - `PortfolioSummaryMapperTest` (3) — gold and silver totals, per-currency costs.
 - `PortfolioSummarySalesTest` (6) — remaining grams after partial and full
   sales, fine weight, metal and purity separation.
+- `FinancialCalculatorTest` (25) — weighted average, partial/full sales, fees,
+  gold purity, remaining cost basis, profitable/loss sales, currencies,
+  missing exchange rates, zero/invalid inputs, rounding, history preservation.
 - `PurchaseDaoTest` (5), `SaleDaoTest` (7) — insert, read, sort, update, delete,
   unique transaction ids, separate tables (Robolectric).
 - `AppDatabaseMigrationTest` (3) — migration adds the sales table, keeps every
@@ -143,5 +169,5 @@ and uploads the APK as an artifact.
 
 ## Next phases
 
-1. Phase 4 — price source for both markets, market value, profit/loss.
-2. Later — alerts, settings and charts.
+1. Phase 5 — price source for both markets, live market value, alerts and charts.
+2. Later — settings, import/export.

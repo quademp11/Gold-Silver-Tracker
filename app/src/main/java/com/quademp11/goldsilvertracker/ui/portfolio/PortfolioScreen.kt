@@ -109,7 +109,10 @@ fun PortfolioScreen(
 
                 else -> {
                     val summary = uiState.summary
-                    TotalInvestedCard(summary = summary)
+                    TotalInvestedCard(
+                        summary = summary,
+                        financialSummary = uiState.financialSummary
+                    )
                     Spacer(modifier = Modifier.height(16.dp))
                     HoldingsCard(
                         metal = MetalType.GOLD,
@@ -144,7 +147,10 @@ fun PortfolioScreen(
 }
 
 @Composable
-private fun TotalInvestedCard(summary: PortfolioSummary) {
+private fun TotalInvestedCard(
+    summary: PortfolioSummary,
+    financialSummary: com.quademp11.goldsilvertracker.domain.PortfolioFinancialSummary?
+) {
     AppCard {
         Text(
             text = stringResource(id = R.string.portfolio_total_invested),
@@ -166,6 +172,14 @@ private fun TotalInvestedCard(summary: PortfolioSummary) {
         Spacer(modifier = Modifier.height(12.dp))
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         Spacer(modifier = Modifier.height(12.dp))
+        ValueRow(
+            label = stringResource(id = R.string.portfolio_profit_loss),
+            value = PriceFormatter.formatCostByCurrency(
+                financialSummary?.realizedProfitLossByCurrency?.mapKeys { it.key.code }
+                    ?: emptyMap()
+            )
+        )
+        Spacer(modifier = Modifier.height(6.dp))
         Text(
             text = stringResource(id = R.string.portfolio_market_value_note),
             style = MaterialTheme.typography.bodySmall,

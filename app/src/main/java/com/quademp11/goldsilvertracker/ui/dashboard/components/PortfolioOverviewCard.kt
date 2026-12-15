@@ -138,7 +138,10 @@ fun PortfolioOverviewCard(
                 )
                 HeroMetric(
                     label = stringResource(id = R.string.portfolio_profit_loss),
-                    value = PriceFormatter.PLACEHOLDER,
+                    value = PriceFormatter.formatCostByCurrency(
+                        portfolio.financialSummary?.realizedProfitLossByCurrency
+                            ?.mapKeys { it.key.code } ?: emptyMap()
+                    ),
                     modifier = Modifier
                         .weight(1f)
                         .padding(start = 18.dp)

@@ -1,14 +1,19 @@
 package com.quademp11.goldsilvertracker.ui.dashboard
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.quademp11.goldsilvertracker.data.model.Market
 import com.quademp11.goldsilvertracker.data.model.MetalPrice
 import com.quademp11.goldsilvertracker.data.model.MetalType
 import com.quademp11.goldsilvertracker.data.repository.MetalPriceRepository
 import com.quademp11.goldsilvertracker.data.repository.NoHoldingsPortfolioRepository
 import com.quademp11.goldsilvertracker.data.repository.NoPriceSourceRepository
+import com.quademp11.goldsilvertracker.AppContainer
 import com.quademp11.goldsilvertracker.data.repository.PortfolioRepository
+import com.quademp11.goldsilvertracker.domain.PortfolioFinancialSummary
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -24,6 +29,9 @@ class DashboardViewModel(
     private val priceRepository: MetalPriceRepository = NoPriceSourceRepository(),
     private val portfolioRepository: PortfolioRepository = NoHoldingsPortfolioRepository()
 ) : ViewModel() {
+
+    private val _financialSummary = kotlinx.coroutines.flow.MutableStateFlow<PortfolioFinancialSummary?>(null)
+    val financialSummary: kotlinx.coroutines.flow.StateFlow<PortfolioFinancialSummary?> = _financialSummary.asStateFlow()
 
     private val _uiState = MutableStateFlow(DashboardUiState())
     val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
@@ -83,7 +91,7 @@ class DashboardViewModel(
                 .collect { summary ->
                     _uiState.update { state ->
                         state.copy(
-                            portfolio = PortfolioUiState(
+                            portfolio = state.portfolio.copy(
                                 isLoading = false,
                                 summary = summary,
                                 hasError = false
@@ -91,6 +99,24 @@ class DashboardViewModel(
                         )
                     }
                 }
+        }
+        viewModelScope.launch {
+            portfolioRepository.observeFinancialSummary()
+                .catch { }
+                .collect { fs ->
+                    _financialSummary.value = fs
+                    _uiState.update { state ->
+                        state.copy(
+                            portfolio = state.portfolio.copy(financialSummary = fs)
+                        )
+                    }
+                }
+        }
+    }
+
+    companion object {
+        fun factory(container: AppContainer): ViewModelProvider.Factory = viewModelFactory {
+            initializer { DashboardViewModel(portfolioRepository = container.portfolioRepository) }
         }
     }
 

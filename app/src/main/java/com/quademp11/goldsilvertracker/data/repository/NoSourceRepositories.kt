@@ -3,6 +3,7 @@ package com.quademp11.goldsilvertracker.data.repository
 import com.quademp11.goldsilvertracker.data.model.Market
 import com.quademp11.goldsilvertracker.data.model.MetalPrice
 import com.quademp11.goldsilvertracker.data.model.PortfolioSummary
+import com.quademp11.goldsilvertracker.domain.PortfolioFinancialSummary
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 
@@ -17,4 +18,5 @@ class NoPriceSourceRepository : MetalPriceRepository {
 /** Empty portfolio used by previews and tests. */
 class NoHoldingsPortfolioRepository : PortfolioRepository {
     override fun observeSummary(): Flow<PortfolioSummary?> = flowOf(null)
+    override fun observeFinancialSummary(): Flow<PortfolioFinancialSummary?> = flowOf(null)
 }

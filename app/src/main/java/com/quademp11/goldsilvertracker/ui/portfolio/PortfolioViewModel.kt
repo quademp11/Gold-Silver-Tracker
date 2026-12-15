@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.quademp11.goldsilvertracker.AppContainer
 import com.quademp11.goldsilvertracker.data.model.PortfolioSummary
 import com.quademp11.goldsilvertracker.data.repository.PortfolioRepository
+import com.quademp11.goldsilvertracker.domain.PortfolioFinancialSummary
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,6 +21,7 @@ import kotlinx.coroutines.launch
 data class PortfolioUiState(
     val isLoading: Boolean = true,
     val summary: PortfolioSummary? = null,
+    val financialSummary: PortfolioFinancialSummary? = null,
     val hasError: Boolean = false
 )
 
@@ -43,11 +45,23 @@ class PortfolioViewModel(
                     }
                 }
                 .collect { summary ->
-                    _uiState.value = PortfolioUiState(
-                        isLoading = false,
-                        summary = summary,
-                        hasError = false
-                    )
+                    _uiState.update { state ->
+                        state.copy(
+                            isLoading = false,
+                            summary = summary,
+                            hasError = false
+                        )
+                    }
+                }
+        }
+        viewModelScope.launch {
+            refreshTrigger
+                .flatMapLatest { portfolioRepository.observeFinancialSummary() }
+                .catch { }
+                .collect { fs ->
+                    _uiState.update { state ->
+                        state.copy(financialSummary = fs)
+                    }
                 }
         }
     }

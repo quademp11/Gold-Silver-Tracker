@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.quademp11.goldsilvertracker.R
+import com.quademp11.goldsilvertracker.rememberAppContainer
 import com.quademp11.goldsilvertracker.data.model.Market
 import com.quademp11.goldsilvertracker.data.model.MetalType
 import com.quademp11.goldsilvertracker.ui.components.MarketSelector
@@ -39,7 +40,9 @@ import com.quademp11.goldsilvertracker.ui.theme.TestTags
 
 @Composable
 fun DashboardRoute(
-    viewModel: DashboardViewModel = viewModel()
+    viewModel: DashboardViewModel = viewModel(
+        factory = DashboardViewModel.factory(rememberAppContainer())
+    )
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     DashboardScreen(

@@ -3,10 +3,12 @@
 A native Android app to record gold and silver purchases and sales, and follow
 your remaining holdings.
 
-**Current state: Phase 3. Sales management is done.** Purchases and sales are
-saved in a local Room database and stay on the device. No price API is
-connected yet, so market rates stay "Rate unavailable" and no market value,
-profit or loss is shown.
+**Current state: Phase 4. Financial calculation engine is done.** Purchases and
+sales are saved in a local Room database and stay on the device. A testable
+financial engine now computes weighted average cost, realized profit/loss,
+remaining cost basis and unrealized profit/loss when a market rate is supplied.
+No price API is connected yet, so market rates stay "Rate unavailable" and
+unrealized figures stay unavailable unless a rate is provided.
 
 ## Features
 
@@ -159,4 +161,4 @@ app/src/main/java/com/quademp11/goldsilvertracker/
 
 ## Next steps
 
-- Phase 4: price source for both markets, market value, profit/loss and alerts.
+- Phase 5: price source for both markets, live market value, alerts and charts.

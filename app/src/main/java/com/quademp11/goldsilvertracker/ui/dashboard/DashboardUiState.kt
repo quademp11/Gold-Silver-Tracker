@@ -3,6 +3,7 @@ package com.quademp11.goldsilvertracker.ui.dashboard
 import com.quademp11.goldsilvertracker.data.model.Market
 import com.quademp11.goldsilvertracker.data.model.MetalPrice
 import com.quademp11.goldsilvertracker.data.model.PortfolioSummary
+import com.quademp11.goldsilvertracker.domain.PortfolioFinancialSummary
 
 /** State of a single metal rate on the dashboard. */
 sealed interface MetalQuoteUiState {
@@ -15,6 +16,7 @@ sealed interface MetalQuoteUiState {
 data class PortfolioUiState(
     val isLoading: Boolean = true,
     val summary: PortfolioSummary? = null,
+    val financialSummary: PortfolioFinancialSummary? = null,
     val hasError: Boolean = false
 )
 

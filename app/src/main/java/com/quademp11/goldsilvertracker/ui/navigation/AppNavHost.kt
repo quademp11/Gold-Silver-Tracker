@@ -19,6 +19,7 @@ import com.quademp11.goldsilvertracker.ui.purchase.PurchaseFormRoute
 import com.quademp11.goldsilvertracker.ui.sale.SaleFormRoute
 import com.quademp11.goldsilvertracker.ui.theme.TestTags
 import com.quademp11.goldsilvertracker.ui.alerts.AlertsRoute
+import com.quademp11.goldsilvertracker.ui.analytics.AnalyticsRoute
 import com.quademp11.goldsilvertracker.ui.settings.OverlaySettingsScreen
 import com.quademp11.goldsilvertracker.ui.transactions.TransactionsRoute
 
@@ -84,6 +85,9 @@ fun AppNavHost(
         }
         composable(AppDestination.ALERTS.route) {
             AlertsRoute()
+        }
+        composable(AppDestination.ANALYTICS.route) {
+            AnalyticsRoute()
         }
         composable(AppDestination.SETTINGS.route) {
             OverlaySettingsScreen()

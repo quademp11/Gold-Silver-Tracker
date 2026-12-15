@@ -3,7 +3,7 @@
 A native Android app to record gold and silver purchases and sales, and follow
 your remaining holdings.
 
-**Current state: Phase 9. Home-screen widget is done.**
+**Current state: Phase 10. Portfolio analytics and charts are done.**
 Purchases and sales are saved in a local Room database and stay on the device.
 Pakistan local rates come from SarafaRate (PKR per tola, no key). International
 spot prices come from GoldPrice.dev (USD per troy ounce, delayed 15 minutes on

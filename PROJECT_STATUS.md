@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: Phase 9 — Android Home-Screen Gold & Silver Tracker Widget.
+Last updated: Phase 10 — Portfolio Analytics & Performance Charts.
 
 ## Done
 
@@ -166,6 +166,13 @@ and uploads the APK as an artifact.
 - Total invested is not reduced after a sale, and realised profit is not shown.
 - No migration path beyond version 2 yet.
 - No import or export of transaction records.
+
+### Phase 10 — Portfolio Analytics & Performance Charts
+
+- Analytics screen with metal analytics, allocation, purity, monthly totals.
+- Charts for monthly buy/sell using Canvas.
+- Time range selector.
+- 7 new tests in AnalyticsCalculatorTest.
 
 ### Phase 9 — Android Home-Screen Gold & Silver Tracker Widget
 

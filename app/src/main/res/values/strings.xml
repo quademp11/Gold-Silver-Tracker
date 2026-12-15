@@ -54,6 +54,7 @@
     <string name="nav_transactions">Transactions</string>
     <string name="nav_alerts">Alerts</string>
     <string name="nav_settings">Settings</string>
+    <string name="nav_analytics">Analytics</string>
 
     <!-- Portfolio screen -->
     <string name="portfolio_title">Portfolio</string>

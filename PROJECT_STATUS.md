@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: Phase 5 — Real Market Price API Integration.
+Last updated: Phase 6 — Automatic Background Market Updates.
 
 ## Done
 
@@ -166,6 +166,18 @@ and uploads the APK as an artifact.
 - Total invested is not reduced after a sale, and realised profit is not shown.
 - No migration path beyond version 2 yet.
 - No import or export of transaction records.
+
+### Phase 6 — Automatic Background Market Updates
+
+- WorkManager periodic worker (`MarketUpdateWorker`) updates all three
+  providers every 15 minutes minimum with network constraint and exponential
+  backoff.
+- Manual refresh action via `MarketUpdateScheduler.refreshNow`.
+- Foreground refresh throttled to once every 5 minutes (`refreshIfStale`),
+  triggered from `MainActivity`.
+- Duplicate work prevented with unique work names and `KEEP` policy.
+- Cached Room prices are only overwritten on successful valid responses.
+- Last successful update time stored in preferences.
 
 ### Phase 5 — Real Market Price API Integration
 

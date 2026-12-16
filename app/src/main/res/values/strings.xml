@@ -32,7 +32,12 @@
 
     <!-- Rates -->
     <string name="rates_title">Market rates</string>
-    <string name="rates_source_note">No price source is connected yet, so rates stay unavailable.</string>
+    <string name="rates_source_note">Rates from your selected market.</string>
+    <string name="rates_status_loaded">Rates loaded successfully</string>
+    <string name="rates_status_loading">Loading rates</string>
+    <string name="rates_status_cached">Using cached rates</string>
+    <string name="rates_status_unavailable">Rates temporarily unavailable</string>
+    <string name="rates_status_error">API connection failed</string>
     <string name="metal_gold">Gold</string>
     <string name="metal_silver">Silver</string>
     <string name="rate_per_gram">Price per gram</string>
@@ -40,7 +45,7 @@
     <string name="rate_last_updated">Last updated</string>
     <string name="rate_not_updated">Not yet updated</string>
     <string name="rate_unavailable">Rate unavailable</string>
-    <string name="rate_unavailable_note">A real price source is needed before rates can show.</string>
+    <string name="rate_unavailable_note">No cached rate is available. Check your connection and try again.</string>
     <string name="rate_source">Source: %1$s</string>
     <string name="rate_stale">Cached (offline or stale)</string>
     <string name="rate_delayed">Delayed by %1$d minutes</string>

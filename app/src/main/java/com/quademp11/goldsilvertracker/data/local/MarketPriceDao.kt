@@ -11,7 +11,7 @@ interface MarketPriceDao {
     @Query("SELECT * FROM market_prices WHERE market = :market AND metal = :metal ORDER BY cachedAtEpochMillis DESC LIMIT 1")
     suspend fun getLatest(market: String, metal: String): MarketPriceEntity?
 
-    @Query("SELECT * FROM market_prices WHERE market = :market")
+    @Query("SELECT * FROM market_prices WHERE market = :market ORDER BY cachedAtEpochMillis DESC")
     suspend fun getAllForMarket(market: String): List<MarketPriceEntity>
 
     @Insert

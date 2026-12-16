@@ -119,7 +119,15 @@ fun DashboardScreen(
                 Spacer(modifier = Modifier.height(26.dp))
                 SectionHeader(
                     title = stringResource(id = R.string.rates_title),
-                    subtitle = stringResource(id = R.string.rates_source_note)
+                    subtitle = stringResource(
+                        id = when (uiState.ratesStatus) {
+                            RatesStatus.LOADING -> R.string.rates_status_loading
+                            RatesStatus.LOADED -> R.string.rates_status_loaded
+                            RatesStatus.CACHED -> R.string.rates_status_cached
+                            RatesStatus.UNAVAILABLE -> R.string.rates_status_unavailable
+                            RatesStatus.ERROR -> R.string.rates_status_error
+                        }
+                    )
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))

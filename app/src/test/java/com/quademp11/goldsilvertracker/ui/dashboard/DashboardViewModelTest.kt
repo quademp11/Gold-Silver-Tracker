@@ -84,6 +84,37 @@ class DashboardViewModelTest {
     }
 
     @Test
+    fun `manual refresh calls refreshAll and updates rates`() = runTest(dispatcher) {
+        var refreshAllCalls = 0
+        val price = MetalPrice(
+            metal = MetalType.GOLD,
+            pricePerGram = 24500.0,
+            pricePerTola = 285762.0,
+            lastUpdatedEpochMillis = 1_700_000_000_000,
+            currencyCode = "PKR"
+        )
+        val viewModel = DashboardViewModel(
+            priceRepository = object : MetalPriceRepository {
+                override suspend fun getPrices(market: Market): List<MetalPrice> = listOf(price)
+                override suspend fun getCachedPrices(market: Market): List<MetalPrice> = emptyList()
+                override suspend fun refreshAll(market: Market): List<MetalPrice> {
+                    refreshAllCalls++
+                    return listOf(price)
+                }
+            },
+            portfolioRepository = NoHoldingsPortfolioRepository()
+        )
+        advanceUntilIdle()
+
+        viewModel.onRefresh()
+        advanceUntilIdle()
+
+        assertEquals(2, refreshAllCalls)
+        assertEquals(MetalQuoteUiState.Available(price), viewModel.uiState.value.gold)
+        assertFalse(viewModel.uiState.value.isRefreshing)
+    }
+
+    @Test
     fun `a repository failure becomes the error state`() = runTest(dispatcher) {
         val viewModel = DashboardViewModel(
             priceRepository = object : MetalPriceRepository {

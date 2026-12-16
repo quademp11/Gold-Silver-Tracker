@@ -1,6 +1,8 @@
 package com.quademp11.goldsilvertracker.ui.dashboard
 
 import com.quademp11.goldsilvertracker.data.model.Market
+import com.quademp11.goldsilvertracker.data.model.MetalPrice
+import com.quademp11.goldsilvertracker.data.model.MetalType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -28,6 +30,41 @@ class DashboardUiStateTest {
 
         assertEquals(MetalQuoteUiState.Loading, state.gold)
         assertEquals(MetalQuoteUiState.Loading, state.silver)
+    }
+
+    @Test
+    fun `rates status reflects loading loaded cached unavailable and error`() {
+        assertEquals(RatesStatus.LOADING, DashboardUiState().ratesStatus)
+        assertEquals(
+            RatesStatus.UNAVAILABLE,
+            DashboardUiState(
+                gold = MetalQuoteUiState.Unavailable,
+                silver = MetalQuoteUiState.Unavailable
+            ).ratesStatus
+        )
+        assertEquals(
+            RatesStatus.ERROR,
+            DashboardUiState(
+                gold = MetalQuoteUiState.Error,
+                silver = MetalQuoteUiState.Error
+            ).ratesStatus
+        )
+        val live = MetalPrice(metal = MetalType.GOLD, pricePerGram = 1.0, isStale = false)
+        assertEquals(
+            RatesStatus.LOADED,
+            DashboardUiState(
+                gold = MetalQuoteUiState.Available(live),
+                silver = MetalQuoteUiState.Unavailable
+            ).ratesStatus
+        )
+        val cached = live.copy(isStale = true)
+        assertEquals(
+            RatesStatus.CACHED,
+            DashboardUiState(
+                gold = MetalQuoteUiState.Available(cached),
+                silver = MetalQuoteUiState.Unavailable
+            ).ratesStatus
+        )
     }
 
     @Test

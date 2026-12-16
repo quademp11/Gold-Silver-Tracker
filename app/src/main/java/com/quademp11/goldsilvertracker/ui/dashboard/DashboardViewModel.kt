@@ -72,7 +72,7 @@ class DashboardViewModel(
                 silver = MetalQuoteUiState.Loading
             )
         }
-        loadRates()
+        loadRates(refreshAllProviders = true)
     }
 
     private fun observePortfolio() {
@@ -123,10 +123,13 @@ class DashboardViewModel(
         }
     }
 
-    private fun loadRates() {
+    private fun loadRates(refreshAllProviders: Boolean = false) {
         val market = _uiState.value.market
         viewModelScope.launch {
-            val result = runCatching { priceRepository.getPrices(market) }
+            val result = runCatching {
+                if (refreshAllProviders) priceRepository.refreshAll(market)
+                else priceRepository.getPrices(market)
+            }
             _uiState.update { state ->
                 if (state.market != market) return@update state
                 if (result.isFailure) {

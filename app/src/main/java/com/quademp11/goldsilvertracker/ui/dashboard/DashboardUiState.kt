@@ -13,6 +13,14 @@ sealed interface MetalQuoteUiState {
     data class Available(val price: MetalPrice) : MetalQuoteUiState
 }
 
+enum class RatesStatus {
+    LOADING,
+    LOADED,
+    CACHED,
+    UNAVAILABLE,
+    ERROR
+}
+
 data class PortfolioUiState(
     val isLoading: Boolean = true,
     val summary: PortfolioSummary? = null,
@@ -28,4 +36,22 @@ data class DashboardUiState(
     val portfolio: PortfolioUiState = PortfolioUiState()
 ) {
     val currencyCode: String get() = market.currencyCode
+
+    val ratesStatus: RatesStatus
+        get() {
+            if (isRefreshing) return RatesStatus.LOADING
+            if (gold == MetalQuoteUiState.Error || silver == MetalQuoteUiState.Error) {
+                return RatesStatus.ERROR
+            }
+            val quotes = listOfNotNull(
+                (gold as? MetalQuoteUiState.Available)?.price,
+                (silver as? MetalQuoteUiState.Available)?.price
+            )
+            if (quotes.any { it.isStale }) return RatesStatus.CACHED
+            if (quotes.isNotEmpty()) return RatesStatus.LOADED
+            if (gold == MetalQuoteUiState.Loading || silver == MetalQuoteUiState.Loading) {
+                return RatesStatus.LOADING
+            }
+            return RatesStatus.UNAVAILABLE
+        }
 }

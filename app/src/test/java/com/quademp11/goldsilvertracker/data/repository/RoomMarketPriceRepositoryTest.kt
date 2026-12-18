@@ -113,6 +113,80 @@ class RoomMarketPriceRepositoryTest {
     }
 
     @Test
+    fun `offline refresh uses cached rates and reports offline`() = runTest {
+        val dao = FakePriceDao()
+        dao.rows.add(
+            MarketPriceEntity(
+                market = "PAKISTAN_LOCAL", metal = "GOLD", pricePerGram = 100.0,
+                pricePerTola = 1166.0, dailyChangePercent = null, lastUpdatedEpochMillis = 1L,
+                currencyCode = "PKR", source = "SarafaRate", isStale = false,
+                delayedMinutes = null, cachedAtEpochMillis = 1L
+            )
+        )
+        var calls = 0
+        val repo = RoomMarketPriceRepository(
+            marketPriceDao = dao,
+            snapshotDao = FakeSnapshotDao(),
+            isOnline = { false },
+            fetchSarafa = { calls++; throw IOException("must not run") },
+            fetchGoldPrice = { calls++; throw IOException("must not run") },
+            fetchExchangeRate = { calls++; throw IOException("must not run") }
+        )
+
+        val report = repo.refreshMarket(Market.PAKISTAN_LOCAL)
+
+        assertEquals(0, calls)
+        assertTrue(report.isOffline)
+        assertEquals(1, report.prices.size)
+        assertTrue(report.prices.first().isStale)
+        assertTrue(report.providers.all { !it.success })
+    }
+
+    @Test
+    fun `one failed provider does not block other providers`() = runTest {
+        val repo = RoomMarketPriceRepository(
+            marketPriceDao = FakePriceDao(),
+            snapshotDao = FakeSnapshotDao(),
+            fetchSarafa = { throw IOException("sarafa down") },
+            fetchGoldPrice = {
+                GoldPriceResponse(
+                    symbols = listOf(
+                        GoldPriceSymbol(symbol = "XAU", quoteCurrency = "USD", price = "3657.70"),
+                        GoldPriceSymbol(symbol = "XAG", quoteCurrency = "USD", price = "42.478")
+                    )
+                )
+            },
+            fetchExchangeRate = {
+                ExchangeRateResponse(result = "success", rates = mapOf("PKR" to 276.8))
+            }
+        )
+
+        val report = repo.refreshMarket(Market.INTERNATIONAL)
+
+        assertEquals(2, report.prices.size)
+        assertEquals(false, report.providers.first { it.name == "SarafaRate" }.success)
+        assertEquals(true, report.providers.first { it.name == "GoldPrice.dev" }.success)
+        assertEquals(true, report.providers.first { it.name == "ExchangeRate-API" }.success)
+    }
+
+    @Test
+    fun `online provider failure with no cache reports API error`() = runTest {
+        val repo = RoomMarketPriceRepository(
+            marketPriceDao = FakePriceDao(),
+            snapshotDao = FakeSnapshotDao(),
+            fetchSarafa = { throw IOException("sarafa down") },
+            fetchGoldPrice = { throw IOException("gold down") },
+            fetchExchangeRate = { throw IOException("fx down") }
+        )
+
+        val report = repo.refreshMarket(Market.PAKISTAN_LOCAL)
+
+        assertTrue(report.prices.isEmpty())
+        assertEquals(false, report.isOffline)
+        assertTrue(report.providers.all { !it.success })
+    }
+
+    @Test
     fun `manual refresh calls all three providers`() = runTest {
         var sarafaCalls = 0
         var goldCalls = 0

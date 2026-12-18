@@ -68,6 +68,30 @@ class DashboardUiStateTest {
     }
 
     @Test
+    fun `offline status wins when the device has no connection`() {
+        val state = DashboardUiState(
+            isOffline = true,
+            gold = MetalQuoteUiState.Unavailable,
+            silver = MetalQuoteUiState.Unavailable
+        )
+        assertEquals(RatesStatus.OFFLINE, state.ratesStatus)
+    }
+
+    @Test
+    fun `failed provider with no rates shows API error`() {
+        val state = DashboardUiState(
+            gold = MetalQuoteUiState.Unavailable,
+            silver = MetalQuoteUiState.Unavailable,
+            providers = listOf(
+                com.quademp11.goldsilvertracker.data.repository.ProviderStatus(
+                    name = "SarafaRate", success = false, message = "Request failed. Try again."
+                )
+            )
+        )
+        assertEquals(RatesStatus.ERROR, state.ratesStatus)
+    }
+
+    @Test
     fun `refreshing flag does not change the market`() {
         val state = DashboardUiState(market = Market.INTERNATIONAL, isRefreshing = true)
 

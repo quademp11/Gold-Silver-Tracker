@@ -10,7 +10,7 @@ private const val TABULAR_DIGITS = "tnum"
 
 val AppTypography = Typography(
     headlineLarge = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = FontFamily.Serif,
         fontWeight = FontWeight.SemiBold,
         fontSize = 32.sp,
         lineHeight = 38.sp,
@@ -18,7 +18,7 @@ val AppTypography = Typography(
         fontFeatureSettings = TABULAR_DIGITS
     ),
     headlineMedium = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = FontFamily.Serif,
         fontWeight = FontWeight.SemiBold,
         fontSize = 26.sp,
         lineHeight = 32.sp,
@@ -26,7 +26,7 @@ val AppTypography = Typography(
         fontFeatureSettings = TABULAR_DIGITS
     ),
     titleLarge = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = FontFamily.Serif,
         fontWeight = FontWeight.SemiBold,
         fontSize = 20.sp,
         lineHeight = 26.sp

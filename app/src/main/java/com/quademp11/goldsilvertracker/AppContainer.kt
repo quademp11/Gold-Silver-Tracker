@@ -12,6 +12,7 @@ import com.quademp11.goldsilvertracker.data.repository.MetalPriceRepository
 import com.quademp11.goldsilvertracker.data.repository.PortfolioRepository
 import com.quademp11.goldsilvertracker.data.repository.RoomAlertRepository
 import com.quademp11.goldsilvertracker.data.repository.RoomMarketPriceRepository
+import com.quademp11.goldsilvertracker.data.remote.NetworkConnectivity
 import com.quademp11.goldsilvertracker.data.repository.PurchaseRepository
 import com.quademp11.goldsilvertracker.data.repository.RoomPortfolioRepository
 import com.quademp11.goldsilvertracker.data.repository.RoomPurchaseRepository
@@ -36,7 +37,11 @@ class AppContainer(val applicationContext: Context) {
     }
 
     val marketPriceRepository: MetalPriceRepository by lazy {
-        RoomMarketPriceRepository(database.marketPriceDao(), database.marketPriceSnapshotDao())
+        RoomMarketPriceRepository(
+            database.marketPriceDao(),
+            database.marketPriceSnapshotDao(),
+            isOnline = { NetworkConnectivity.isOnline(applicationContext) }
+        )
     }
 
     val exchangeRateRepository: ExchangeRateRepository by lazy {

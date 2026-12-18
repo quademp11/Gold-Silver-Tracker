@@ -25,7 +25,7 @@ fun AppCard(
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(28.dp),
         color = containerColor,
         border = BorderStroke(1.dp, AppThemeColors.border),
         content = {

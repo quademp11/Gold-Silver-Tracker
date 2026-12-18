@@ -36,8 +36,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import android.widget.Toast
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -56,6 +58,7 @@ import com.quademp11.goldsilvertracker.ui.components.ChoiceChipsRow
 import com.quademp11.goldsilvertracker.ui.components.DropdownField
 import com.quademp11.goldsilvertracker.ui.components.ErrorState
 import com.quademp11.goldsilvertracker.ui.components.FormSection
+import com.quademp11.goldsilvertracker.ui.components.InfoHint
 import com.quademp11.goldsilvertracker.ui.components.LoadingState
 import com.quademp11.goldsilvertracker.ui.components.SegmentedPills
 import com.quademp11.goldsilvertracker.ui.components.ValueRow
@@ -74,9 +77,14 @@ fun SaleFormRoute(
         factory = SaleFormViewModel.factory(container, saleId)
     )
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val savedMessage = stringResource(id = R.string.sale_saved)
 
     LaunchedEffect(uiState.isSaved) {
-        if (uiState.isSaved) onDone()
+        if (uiState.isSaved) {
+            Toast.makeText(context, savedMessage, Toast.LENGTH_SHORT).show()
+            onDone()
+        }
     }
 
     SaleFormScreen(
@@ -172,11 +180,14 @@ fun SaleFormScreen(
                     )
                 }
 
-                FormSection(title = stringResource(id = R.string.purchase_quantity)) {
+                FormSection(
+                    title = stringResource(id = R.string.sale_quantity),
+                    trailing = { InfoHint(message = stringResource(id = R.string.info_quantity)) }
+                ) {
                     AppTextField(
                         value = uiState.quantity,
                         onValueChange = { onFieldChange(SaleFormField.QUANTITY, it) },
-                        label = stringResource(id = R.string.purchase_quantity),
+                        label = stringResource(id = R.string.sale_quantity),
                         errorText = fieldError(uiState, SaleField.QUANTITY),
                         supportingText = stringResource(
                             id = R.string.sale_available,
@@ -195,7 +206,10 @@ fun SaleFormScreen(
                 }
 
                 if (uiState.metal == MetalType.GOLD) {
-                    FormSection(title = stringResource(id = R.string.purchase_purity)) {
+                    FormSection(
+                        title = stringResource(id = R.string.purchase_purity),
+                        trailing = { InfoHint(message = stringResource(id = R.string.info_purity)) }
+                    ) {
                         ChoiceChipsRow(
                             options = GoldPurity.entries,
                             selected = uiState.purity,
@@ -216,12 +230,16 @@ fun SaleFormScreen(
                     }
                 }
 
-                FormSection(title = stringResource(id = R.string.sale_rate)) {
+                FormSection(
+                    title = stringResource(id = R.string.sale_rate),
+                    trailing = { InfoHint(message = stringResource(id = R.string.info_sale_rate)) }
+                ) {
                     AppTextField(
                         value = uiState.rate,
                         onValueChange = { onFieldChange(SaleFormField.RATE, it) },
                         label = stringResource(id = R.string.sale_rate),
                         errorText = fieldError(uiState, SaleField.RATE),
+                        supportingText = stringResource(id = R.string.info_sale_rate),
                         modifier = Modifier.testTag(TestTags.FIELD_SALE_RATE)
                     )
                     Spacer(modifier = Modifier.height(12.dp))

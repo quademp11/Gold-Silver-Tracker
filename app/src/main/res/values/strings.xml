@@ -3,17 +3,37 @@
     <string name="app_name">Gold &amp; Silver Tracker</string>
 
     <!-- Dashboard header -->
-    <string name="dashboard_subtitle">Precious metals dashboard</string>
+    <string name="dashboard_subtitle">Track. Analyze. Profit.</string>
     <string name="action_refresh">Refresh rates</string>
+    <string name="network_title">Connection and rates</string>
+    <string name="network_offline">You are offline. Saved rates stay visible but may be old.</string>
+    <string name="network_online">Internet connection is active.</string>
+    <string name="network_last_updated">Last successful update: %1$s</string>
+    <string name="network_never_updated">No successful update yet.</string>
+    <string name="provider_ok">Working</string>
+    <string name="provider_failed">Failed</string>
+    <string name="quick_actions_title">Quick actions</string>
+    <string name="quick_add_purchase">Add purchase</string>
+    <string name="quick_add_sale">Record sale</string>
+    <string name="info_purchase_rate">Purchase rate is the price you paid for one unit of weight, such as 1 gram or 1 tola.</string>
+    <string name="info_quantity">Enter how much metal you own. Choose the unit beside it.</string>
+    <string name="info_purity">Purity shows how much pure gold is in the item. 24K is the purest common gold.</string>
+    <string name="info_total_cost">Total cost includes the purchase amount and any extra fees.</string>
+    <string name="info_sale_rate">Sale rate is the price you received for one unit of weight.</string>
+    <string name="info_market_value">Market value uses live rates. Profit or loss is the value minus your cost.</string>
+    <string name="info_holdings">Weight left after your recorded sales.</string>
+    <string name="info_average_buy">Average buy price is the average cost for one gram of your purchases.</string>
+    <string name="info_unrealized_pl">Unrealized profit or loss is the gain or loss on holdings you have not sold yet.</string>
+    <string name="info_realized_pl">Realized profit or loss is the gain or loss from sales you have completed.</string>
 
     <!-- Portfolio overview -->
     <string name="portfolio_overview">Portfolio overview</string>
     <string name="portfolio_current_value">Current portfolio value</string>
     <string name="portfolio_total_investment">Total investment</string>
-    <string name="portfolio_profit_loss">Profit / Loss</string>
+    <string name="portfolio_profit_loss">Realized profit / Loss</string>
     <string name="portfolio_profit_loss_percent">Profit / Loss %</string>
     <string name="portfolio_empty_note">No holdings yet. Add a purchase in Transactions to see totals.</string>
-    <string name="portfolio_market_value_note">Market value and profit/loss need a price source.</string>
+    <string name="portfolio_market_value_note">Market value uses live rates. Realized profit or loss comes from completed sales.</string>
     <string name="portfolio_error">Portfolio figures could not be loaded right now.</string>
 
     <!-- Holdings -->
@@ -38,6 +58,7 @@
     <string name="rates_status_cached">Using cached rates</string>
     <string name="rates_status_unavailable">Rates temporarily unavailable</string>
     <string name="rates_status_error">API connection failed</string>
+    <string name="rates_status_offline">Offline. Showing saved rates if available</string>
     <string name="metal_gold">Gold</string>
     <string name="metal_silver">Silver</string>
     <string name="rate_per_gram">Price per gram</string>
@@ -52,6 +73,8 @@
     <string name="rate_error">Could not load rate</string>
     <string name="rate_no_change">No change data</string>
     <string name="action_retry">Retry</string>
+    <string name="action_info">More information</string>
+    <string name="action_got_it">Got it</string>
 
     <!-- Navigation -->
     <string name="nav_dashboard">Dashboard</string>
@@ -101,7 +124,7 @@
     <string name="purchase_unit">Unit</string>
     <string name="purchase_purity">Gold purity</string>
     <string name="purchase_custom_purity">Custom purity (%)</string>
-    <string name="purchase_rate">Purchase rate</string>
+    <string name="purchase_rate">Purchase rate (price paid per unit)</string>
     <string name="purchase_rate_unit">Rate unit</string>
     <string name="purchase_currency">Currency</string>
     <string name="purchase_date">Purchase date</string>
@@ -143,7 +166,7 @@
     <string name="sale_edit_title">Edit sale</string>
     <string name="sale_quantity">Quantity to sell</string>
     <string name="sale_available">Available: %1$s</string>
-    <string name="sale_rate">Sale rate</string>
+    <string name="sale_rate">Sale rate (price received per unit)</string>
     <string name="sale_date">Sale date</string>
     <string name="sale_fees">Additional fees (optional)</string>
     <string name="sale_notes">Notes (optional)</string>
@@ -153,6 +176,7 @@
     <string name="sale_loading">Loading sale…</string>
     <string name="sale_not_found">This sale no longer exists.</string>
     <string name="sale_save_error">Could not save. Try again.</string>
+    <string name="sale_saved">Sale saved</string>
     <string name="sale_delete_title">Delete this sale?</string>
     <string name="sale_delete_body">This sale will be removed permanently. Your purchases stay.</string>
     <string name="sale_delete">Delete sale</string>
@@ -165,7 +189,7 @@
     <!-- Later-phase screens -->
     <string name="phase_two_label">Phase 3</string>
     <string name="alerts_title">Alerts</string>
-    <string name="alerts_placeholder">Price alerts for gold and silver will appear here.</string>
+    <string name="alerts_placeholder">Turn alerts on or off below. Alerts use your saved rules and notify you when a price target is reached.</string>
     <string name="settings_title">Settings</string>
-    <string name="settings_placeholder">Currency, market and notification preferences will appear here.</string>
+    <string name="settings_placeholder">Control the floating overlay and keep a backup of your records.</string>
 </resources>

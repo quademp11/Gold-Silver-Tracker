@@ -38,8 +38,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import android.widget.Toast
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -58,6 +60,7 @@ import com.quademp11.goldsilvertracker.ui.components.ChoiceChipsRow
 import com.quademp11.goldsilvertracker.ui.components.DropdownField
 import com.quademp11.goldsilvertracker.ui.components.ErrorState
 import com.quademp11.goldsilvertracker.ui.components.FormSection
+import com.quademp11.goldsilvertracker.ui.components.InfoHint
 import com.quademp11.goldsilvertracker.ui.components.LoadingState
 import com.quademp11.goldsilvertracker.ui.components.SegmentedPills
 import com.quademp11.goldsilvertracker.ui.format.DateUtils
@@ -75,9 +78,14 @@ fun PurchaseFormRoute(
         factory = PurchaseFormViewModel.factory(container, purchaseId)
     )
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val savedMessage = stringResource(id = R.string.purchase_saved)
 
     LaunchedEffect(uiState.isSaved) {
-        if (uiState.isSaved) onDone()
+        if (uiState.isSaved) {
+            Toast.makeText(context, savedMessage, Toast.LENGTH_SHORT).show()
+            onDone()
+        }
     }
 
     PurchaseFormScreen(
@@ -173,12 +181,16 @@ fun PurchaseFormScreen(
                     )
                 }
 
-                FormSection(title = stringResource(id = R.string.purchase_quantity)) {
+                FormSection(
+                    title = stringResource(id = R.string.purchase_quantity),
+                    trailing = { InfoHint(message = stringResource(id = R.string.info_quantity)) }
+                ) {
                     AppTextField(
                         value = uiState.quantity,
                         onValueChange = { onFieldChange(PurchaseFormField.QUANTITY, it) },
                         label = stringResource(id = R.string.purchase_quantity),
                         errorText = fieldError(uiState, PurchaseField.QUANTITY),
+                        supportingText = stringResource(id = R.string.info_quantity),
                         modifier = Modifier.testTag(TestTags.FIELD_QUANTITY)
                     )
                     Spacer(modifier = Modifier.height(12.dp))
@@ -192,7 +204,10 @@ fun PurchaseFormScreen(
                 }
 
                 if (uiState.metal == MetalType.GOLD) {
-                    FormSection(title = stringResource(id = R.string.purchase_purity)) {
+                    FormSection(
+                        title = stringResource(id = R.string.purchase_purity),
+                        trailing = { InfoHint(message = stringResource(id = R.string.info_purity)) }
+                    ) {
                         ChoiceChipsRow(
                             options = GoldPurity.entries,
                             selected = uiState.purity,
@@ -213,12 +228,16 @@ fun PurchaseFormScreen(
                     }
                 }
 
-                FormSection(title = stringResource(id = R.string.purchase_rate)) {
+                FormSection(
+                    title = stringResource(id = R.string.purchase_rate),
+                    trailing = { InfoHint(message = stringResource(id = R.string.info_purchase_rate)) }
+                ) {
                     AppTextField(
                         value = uiState.rate,
                         onValueChange = { onFieldChange(PurchaseFormField.RATE, it) },
                         label = stringResource(id = R.string.purchase_rate),
                         errorText = fieldError(uiState, PurchaseField.RATE),
+                        supportingText = stringResource(id = R.string.info_purchase_rate),
                         modifier = Modifier.testTag(TestTags.FIELD_RATE)
                     )
                     Spacer(modifier = Modifier.height(12.dp))
@@ -275,12 +294,16 @@ fun PurchaseFormScreen(
                     }
                 }
 
-                FormSection(title = stringResource(id = R.string.purchase_fees)) {
+                FormSection(
+                    title = stringResource(id = R.string.purchase_fees),
+                    trailing = { InfoHint(message = stringResource(id = R.string.info_total_cost)) }
+                ) {
                     AppTextField(
                         value = uiState.fees,
                         onValueChange = { onFieldChange(PurchaseFormField.FEES, it) },
                         label = stringResource(id = R.string.purchase_fees),
-                        errorText = fieldError(uiState, PurchaseField.FEES)
+                        errorText = fieldError(uiState, PurchaseField.FEES),
+                        supportingText = stringResource(id = R.string.info_total_cost)
                     )
                 }
 

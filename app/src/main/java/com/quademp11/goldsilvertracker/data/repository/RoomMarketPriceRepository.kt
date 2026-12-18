@@ -9,25 +9,26 @@ import com.quademp11.goldsilvertracker.data.model.Currency
 import com.quademp11.goldsilvertracker.data.model.Market
 import com.quademp11.goldsilvertracker.data.model.MetalPrice
 import com.quademp11.goldsilvertracker.data.model.MetalType
-import com.quademp11.goldsilvertracker.data.remote.ExchangeRateApi
 import com.quademp11.goldsilvertracker.data.remote.ExchangeRateResponse
-import com.quademp11.goldsilvertracker.data.remote.GoldPriceApi
 import com.quademp11.goldsilvertracker.data.remote.GoldPriceResponse
 import com.quademp11.goldsilvertracker.data.remote.MarketLog
 import com.quademp11.goldsilvertracker.data.remote.MarketPriceProviders
 import com.quademp11.goldsilvertracker.data.remote.NetworkModule
-import com.quademp11.goldsilvertracker.data.remote.SarafaRateApi
 import com.quademp11.goldsilvertracker.data.remote.SarafaRateResponse
 import com.quademp11.goldsilvertracker.domain.AlertMarket
 import com.quademp11.goldsilvertracker.domain.ExchangeRateSnapshot
 import com.quademp11.goldsilvertracker.domain.PriceSnapshot
 import java.io.IOException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
+import javax.net.ssl.SSLException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 class RoomMarketPriceRepository(
     private val marketPriceDao: MarketPriceDao,
     private val snapshotDao: MarketPriceSnapshotDao,
+    private val isOnline: () -> Boolean = { true },
     private val fetchSarafa: suspend () -> SarafaRateResponse = { NetworkModule.sarafaApi.getRate() },
     private val fetchGoldPrice: suspend () -> GoldPriceResponse = { NetworkModule.goldPriceApi.getPrices(null) },
     private val fetchExchangeRate: suspend () -> ExchangeRateResponse = { NetworkModule.exchangeRateApi.getLatest("USD") }
@@ -35,11 +36,7 @@ class RoomMarketPriceRepository(
 
     override suspend fun getCachedPrices(market: Market): List<MetalPrice> {
         return withContext(Dispatchers.IO) {
-            val cached = marketPriceDao.getAllForMarket(market.name).map { it.toDomain() }
-                .map { it.copy(isStale = true) }
-                .distinctBy { it.metal }
-            MarketLog.d("Cache read market=${market.name} count=${cached.size}")
-            cached
+            readCache(market.name)
         }
     }
 
@@ -48,49 +45,9 @@ class RoomMarketPriceRepository(
             val marketKey = market.name
             val now = System.currentTimeMillis()
             try {
-                MarketLog.d("API request start market=$marketKey")
-                val fetched = when (market) {
-                    Market.PAKISTAN_LOCAL -> {
-                        val resp = fetchSarafa()
-                        MarketLog.d("API request success provider=SarafaRate")
-                        MarketPriceProviders.parseSarafa(resp, now).also {
-                            MarketLog.d("Parsed SarafaRate prices=${it.size}")
-                        }
-                    }
-                    Market.INTERNATIONAL -> {
-                        val resp = fetchGoldPrice()
-                        MarketLog.d("API request success provider=GoldPrice.dev")
-                        listOfNotNull(
-                            MarketPriceProviders.parseGoldPrice(resp, MetalType.GOLD, now),
-                            MarketPriceProviders.parseGoldPrice(resp, MetalType.SILVER, now)
-                        ).also {
-                            MarketLog.d("Parsed GoldPrice.dev prices=${it.size}")
-                        }
-                    }
-                }
-                if (fetched.isNotEmpty()) {
-                    fetched.forEach { price ->
-                        marketPriceDao.insert(price.toEntity(marketKey, now))
-                        snapshotDao.insert(
-                            MarketPriceSnapshotEntity(
-                                market = marketKey,
-                                metal = price.metal.name,
-                                pricePerGram = price.pricePerGram,
-                                pricePerTola = price.pricePerTola,
-                                currencyCode = price.currencyCode,
-                                source = price.source,
-                                recordedAtEpochMillis = now
-                            )
-                        )
-                    }
-                    MarketLog.d("Room save market=$marketKey prices=${fetched.size}")
-                    fetched
-                } else {
-                    MarketLog.w("Provider returned no valid prices market=$marketKey")
-                    loadCachedOrThrow(
-                        marketKey,
-                        IOException("Provider returned no valid prices for $marketKey")
-                    )
+                when (market) {
+                    Market.PAKISTAN_LOCAL -> fetchPakistanLive(now)
+                    Market.INTERNATIONAL -> fetchInternationalLive(now)
                 }
             } catch (e: Exception) {
                 MarketLog.e("API request failed market=$marketKey error=${e.message}", e)
@@ -99,29 +56,152 @@ class RoomMarketPriceRepository(
         }
     }
 
-    override suspend fun refreshAll(market: Market): List<MetalPrice> {
-        MarketLog.d("Manual refresh start")
-        val pakistan = runCatching { getPrices(Market.PAKISTAN_LOCAL) }
-        val international = runCatching { getPrices(Market.INTERNATIONAL) }
-        val exchange = runCatching { getLatest() }
-        MarketLog.d(
-            "Manual refresh done pakistan=${pakistan.isSuccess} " +
-                "international=${international.isSuccess} exchange=${exchange.isSuccess}"
+    override suspend fun refreshMarket(market: Market): MarketRefreshReport {
+        return withContext(Dispatchers.IO) {
+            val marketKey = market.name
+            val now = System.currentTimeMillis()
+            MarketLog.d("Manual refresh start market=$marketKey")
+            if (!isOnline()) {
+                val cached = readCache(marketKey)
+                val offlineProviders = listOf(
+                    ProviderStatus(PROVIDER_SARAFA, false, "No internet connection"),
+                    ProviderStatus(PROVIDER_GOLD_PRICE, false, "No internet connection"),
+                    ProviderStatus(PROVIDER_EXCHANGE, false, "No internet connection")
+                )
+                MarketLog.w("Refresh skipped: device offline market=$marketKey cache=${cached.size}")
+                return@withContext MarketRefreshReport(
+                    prices = cached,
+                    providers = offlineProviders,
+                    isOffline = true,
+                    lastUpdatedMillis = cached.mapNotNull { it.lastUpdatedEpochMillis }.maxOrNull()
+                )
+            }
+
+            val pakistan = runCatching { fetchPakistanLive(now) }
+            val international = runCatching { fetchInternationalLive(now) }
+            val exchange = runCatching { getLatest() }
+
+            pakistan.exceptionOrNull()?.let { MarketLog.e("SarafaRate failed", it) }
+            international.exceptionOrNull()?.let { MarketLog.e("GoldPrice.dev failed", it) }
+            exchange.exceptionOrNull()?.let { MarketLog.e("ExchangeRate-API failed", it) }
+
+            val providers = listOf(
+                providerStatus(PROVIDER_SARAFA, pakistan),
+                providerStatus(PROVIDER_GOLD_PRICE, international),
+                ProviderStatus(
+                    name = PROVIDER_EXCHANGE,
+                    success = exchange.getOrNull() != null,
+                    message = if (exchange.getOrNull() != null) null else "Exchange rate unavailable",
+                    lastUpdatedMillis = exchange.getOrNull()?.snapshotEpochMillis
+                )
+            )
+            val selectedResult = if (market == Market.PAKISTAN_LOCAL) pakistan else international
+            val livePrices = selectedResult.getOrNull()
+            val prices = livePrices ?: readCache(marketKey)
+            val lastUpdated = (livePrices ?: prices)
+                .mapNotNull { it.lastUpdatedEpochMillis }
+                .maxOrNull()
+            MarketLog.d(
+                "Manual refresh done market=$marketKey live=${livePrices != null} " +
+                    "prices=${prices.size} providers=${providers.count { it.success }}/${providers.size}"
+            )
+            MarketRefreshReport(
+                prices = prices,
+                providers = providers,
+                isOffline = false,
+                lastUpdatedMillis = lastUpdated
+            )
+        }
+    }
+
+    override suspend fun refreshAll(market: Market): List<MetalPrice> = refreshMarket(market).prices
+
+    private suspend fun fetchPakistanLive(now: Long): List<MetalPrice> {
+        MarketLog.d("API request start provider=SarafaRate")
+        val response = fetchSarafa()
+        MarketLog.d("API request success provider=SarafaRate")
+        val prices = MarketPriceProviders.parseSarafa(response, now)
+        MarketLog.d("Parsed SarafaRate prices=${prices.size}")
+        if (prices.isEmpty()) throw IOException("SarafaRate returned no valid prices")
+        persist(Market.PAKISTAN_LOCAL.name, prices, now)
+        return prices
+    }
+
+    private suspend fun fetchInternationalLive(now: Long): List<MetalPrice> {
+        MarketLog.d("API request start provider=GoldPrice.dev")
+        val response = fetchGoldPrice()
+        MarketLog.d("API request success provider=GoldPrice.dev")
+        val prices = listOfNotNull(
+            MarketPriceProviders.parseGoldPrice(response, MetalType.GOLD, now),
+            MarketPriceProviders.parseGoldPrice(response, MetalType.SILVER, now)
         )
-        val selected = if (market == Market.PAKISTAN_LOCAL) pakistan else international
-        return selected.getOrElse { throw it }
+        MarketLog.d("Parsed GoldPrice.dev prices=${prices.size}")
+        if (prices.isEmpty()) throw IOException("GoldPrice.dev returned no valid prices")
+        persist(Market.INTERNATIONAL.name, prices, now)
+        return prices
+    }
+
+    private suspend fun persist(marketKey: String, prices: List<MetalPrice>, now: Long) {
+        prices.forEach { price ->
+            marketPriceDao.insert(price.toEntity(marketKey, now))
+            snapshotDao.insert(
+                MarketPriceSnapshotEntity(
+                    market = marketKey,
+                    metal = price.metal.name,
+                    pricePerGram = price.pricePerGram,
+                    pricePerTola = price.pricePerTola,
+                    currencyCode = price.currencyCode,
+                    source = price.source,
+                    recordedAtEpochMillis = now
+                )
+            )
+        }
+        MarketLog.d("Room save market=$marketKey prices=${prices.size}")
+    }
+
+    private suspend fun readCache(marketKey: String): List<MetalPrice> {
+        val cached = marketPriceDao.getAllForMarket(marketKey)
+            .map { it.toDomain().copy(isStale = true) }
+            .distinctBy { it.metal }
+        MarketLog.d("Cache read market=$marketKey count=${cached.size}")
+        return cached
     }
 
     private suspend fun loadCachedOrThrow(marketKey: String, cause: Throwable): List<MetalPrice> {
-        val cached = marketPriceDao.getAllForMarket(marketKey).map { it.toDomain() }
-            .map { it.copy(isStale = true) }
-                .distinctBy { it.metal }
+        val cached = readCache(marketKey)
         if (cached.isNotEmpty()) {
             MarketLog.w("Using cached prices market=$marketKey count=${cached.size}")
             return cached
         }
         MarketLog.e("No cached prices market=$marketKey; reporting API failure")
         throw IOException("No cached prices for $marketKey", cause)
+    }
+
+    private fun providerStatus(
+        name: String,
+        result: Result<List<MetalPrice>>
+    ): ProviderStatus {
+        val prices = result.getOrNull()
+        return if (prices != null) {
+            ProviderStatus(
+                name = name,
+                success = true,
+                lastUpdatedMillis = prices.mapNotNull { it.lastUpdatedEpochMillis }.maxOrNull()
+            )
+        } else {
+            ProviderStatus(
+                name = name,
+                success = false,
+                message = friendlyError(result.exceptionOrNull())
+            )
+        }
+    }
+
+    private fun friendlyError(error: Throwable?): String = when (error) {
+        is UnknownHostException -> "Could not find server. Check your connection."
+        is SocketTimeoutException -> "Request timed out."
+        is SSLException -> "Secure connection failed."
+        else -> "Request failed. Try again."
     }
 
     suspend fun getRecentSnapshots(market: Market, metal: MetalType): List<PriceSnapshot> {
@@ -143,8 +223,8 @@ class RoomMarketPriceRepository(
         return withContext(Dispatchers.IO) {
             try {
                 MarketLog.d("API request start provider=ExchangeRate-API")
-                val resp = fetchExchangeRate()
-                val snapshot = MarketPriceProviders.parseExchangeRate(resp)
+                val response = fetchExchangeRate()
+                val snapshot = MarketPriceProviders.parseExchangeRate(response)
                 MarketLog.d("API request success provider=ExchangeRate-API parsed=${snapshot != null}")
                 snapshot
             } catch (e: Exception) {
@@ -152,5 +232,11 @@ class RoomMarketPriceRepository(
                 null
             }
         }
+    }
+
+    companion object {
+        const val PROVIDER_SARAFA = "SarafaRate"
+        const val PROVIDER_GOLD_PRICE = "GoldPrice.dev"
+        const val PROVIDER_EXCHANGE = "ExchangeRate-API"
     }
 }

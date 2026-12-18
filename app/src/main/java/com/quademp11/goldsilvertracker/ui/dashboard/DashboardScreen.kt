@@ -10,10 +10,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Sell
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,17 +36,21 @@ import com.quademp11.goldsilvertracker.R
 import com.quademp11.goldsilvertracker.rememberAppContainer
 import com.quademp11.goldsilvertracker.data.model.Market
 import com.quademp11.goldsilvertracker.data.model.MetalType
+import com.quademp11.goldsilvertracker.ui.components.InfoHint
 import com.quademp11.goldsilvertracker.ui.components.MarketSelector
 import com.quademp11.goldsilvertracker.ui.components.SectionHeader
 import com.quademp11.goldsilvertracker.ui.dashboard.components.DashboardHeader
 import com.quademp11.goldsilvertracker.ui.dashboard.components.HoldingsSection
 import com.quademp11.goldsilvertracker.ui.dashboard.components.MetalPriceCard
+import com.quademp11.goldsilvertracker.ui.dashboard.components.NetworkStatusCard
 import com.quademp11.goldsilvertracker.ui.dashboard.components.PortfolioOverviewCard
 import com.quademp11.goldsilvertracker.ui.theme.GoldSilverTrackerTheme
 import com.quademp11.goldsilvertracker.ui.theme.TestTags
 
 @Composable
 fun DashboardRoute(
+    onAddPurchase: () -> Unit = {},
+    onAddSale: () -> Unit = {},
     viewModel: DashboardViewModel = viewModel(
         factory = DashboardViewModel.factory(rememberAppContainer())
     )
@@ -49,7 +60,9 @@ fun DashboardRoute(
         uiState = uiState,
         onMarketSelected = viewModel::onMarketSelected,
         onRefresh = viewModel::onRefresh,
-        onRetry = viewModel::onRetry
+        onRetry = viewModel::onRetry,
+        onAddPurchase = onAddPurchase,
+        onAddSale = onAddSale
     )
 }
 
@@ -59,7 +72,9 @@ fun DashboardScreen(
     onMarketSelected: (Market) -> Unit,
     onRefresh: () -> Unit,
     onRetry: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onAddPurchase: () -> Unit = {},
+    onAddSale: () -> Unit = {}
 ) {
     BoxWithConstraints(
         modifier = modifier
@@ -83,10 +98,49 @@ fun DashboardScreen(
                     onRefresh = onRefresh
                 )
 
-                Spacer(modifier = Modifier.height(22.dp))
+                Spacer(modifier = Modifier.height(18.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = onAddPurchase,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(14.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Add,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.size(6.dp))
+                        Text(text = stringResource(id = R.string.quick_add_purchase))
+                    }
+                    OutlinedButton(
+                        onClick = onAddSale,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(14.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Sell,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.size(6.dp))
+                        Text(text = stringResource(id = R.string.quick_add_sale))
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(18.dp))
                 PortfolioOverviewCard(
                     portfolio = uiState.portfolio,
                     currencyCode = uiState.currencyCode
+                )
+
+                Spacer(modifier = Modifier.height(14.dp))
+                NetworkStatusCard(
+                    uiState = uiState,
+                    onRefresh = onRefresh
                 )
 
                 Spacer(modifier = Modifier.height(18.dp))
@@ -96,12 +150,17 @@ fun DashboardScreen(
                 )
 
                 Spacer(modifier = Modifier.height(24.dp))
-                Text(
-                    text = stringResource(id = R.string.market_section_title),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.padding(bottom = 8.dp)
-                )
+                ) {
+                    Text(
+                        text = stringResource(id = R.string.market_section_title),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    InfoHint(message = stringResource(id = R.string.info_market_value))
+                }
                 MarketSelector(
                     selected = uiState.market,
                     onMarketSelected = onMarketSelected
@@ -124,6 +183,7 @@ fun DashboardScreen(
                             RatesStatus.LOADING -> R.string.rates_status_loading
                             RatesStatus.LOADED -> R.string.rates_status_loaded
                             RatesStatus.CACHED -> R.string.rates_status_cached
+                            RatesStatus.OFFLINE -> R.string.rates_status_offline
                             RatesStatus.UNAVAILABLE -> R.string.rates_status_unavailable
                             RatesStatus.ERROR -> R.string.rates_status_error
                         }

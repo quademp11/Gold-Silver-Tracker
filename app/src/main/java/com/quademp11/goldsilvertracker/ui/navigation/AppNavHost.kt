@@ -35,7 +35,10 @@ fun AppNavHost(
         modifier = modifier
     ) {
         composable(AppDestination.DASHBOARD.route) {
-            DashboardRoute()
+            DashboardRoute(
+                onAddPurchase = { navController.navigate(AppRoutes.PURCHASE_NEW) },
+                onAddSale = { navController.navigate(AppRoutes.SALE_NEW) }
+            )
         }
         composable(AppDestination.PORTFOLIO.route) {
             PortfolioRoute(

@@ -5,13 +5,14 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.quademp11.goldsilvertracker.AppContainer
 import com.quademp11.goldsilvertracker.data.model.Market
 import com.quademp11.goldsilvertracker.data.model.MetalPrice
 import com.quademp11.goldsilvertracker.data.model.MetalType
+import com.quademp11.goldsilvertracker.data.repository.MarketRefreshReport
 import com.quademp11.goldsilvertracker.data.repository.MetalPriceRepository
 import com.quademp11.goldsilvertracker.data.repository.NoHoldingsPortfolioRepository
 import com.quademp11.goldsilvertracker.data.repository.NoPriceSourceRepository
-import com.quademp11.goldsilvertracker.AppContainer
 import com.quademp11.goldsilvertracker.data.repository.PortfolioRepository
 import com.quademp11.goldsilvertracker.domain.PortfolioFinancialSummary
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,17 +22,14 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/**
- * Holds the dashboard state. Rates stay unavailable because no price source is
- * connected. Holdings and total invested come from the saved purchases.
- */
+/** Holds the dashboard state from saved holdings and market providers. */
 class DashboardViewModel(
     private val priceRepository: MetalPriceRepository = NoPriceSourceRepository(),
     private val portfolioRepository: PortfolioRepository = NoHoldingsPortfolioRepository()
 ) : ViewModel() {
 
-    private val _financialSummary = kotlinx.coroutines.flow.MutableStateFlow<PortfolioFinancialSummary?>(null)
-    val financialSummary: kotlinx.coroutines.flow.StateFlow<PortfolioFinancialSummary?> = _financialSummary.asStateFlow()
+    private val _financialSummary = MutableStateFlow<PortfolioFinancialSummary?>(null)
+    val financialSummary: StateFlow<PortfolioFinancialSummary?> = _financialSummary.asStateFlow()
 
     private val _uiState = MutableStateFlow(DashboardUiState())
     val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
@@ -50,7 +48,7 @@ class DashboardViewModel(
                 silver = MetalQuoteUiState.Loading
             )
         }
-        loadRates()
+        loadRates(refreshAllProviders = false)
     }
 
     fun onRefresh() {
@@ -61,7 +59,7 @@ class DashboardViewModel(
         _uiState.update {
             it.copy(gold = MetalQuoteUiState.Loading, silver = MetalQuoteUiState.Loading)
         }
-        loadRates()
+        loadRates(refreshAllProviders = true)
     }
 
     private fun refresh() {
@@ -114,21 +112,18 @@ class DashboardViewModel(
         }
     }
 
-    companion object {
-        fun factory(container: AppContainer): ViewModelProvider.Factory = viewModelFactory {
-            initializer { DashboardViewModel(
-                priceRepository = container.marketPriceRepository,
-                portfolioRepository = container.portfolioRepository
-            ) }
-        }
-    }
-
     private fun loadRates(refreshAllProviders: Boolean = false) {
         val market = _uiState.value.market
         viewModelScope.launch {
             val result = runCatching {
-                if (refreshAllProviders) priceRepository.refreshAll(market)
-                else priceRepository.getPrices(market)
+                if (refreshAllProviders) {
+                    priceRepository.refreshMarket(market)
+                } else {
+                    MarketRefreshReport(
+                        prices = priceRepository.getPrices(market),
+                        lastUpdatedMillis = null
+                    )
+                }
             }
             _uiState.update { state ->
                 if (state.market != market) return@update state
@@ -139,11 +134,20 @@ class DashboardViewModel(
                         silver = MetalQuoteUiState.Error
                     )
                 } else {
-                    val prices = result.getOrNull()
+                    val report = result.getOrThrow()
+                    val prices = report.prices
                     state.copy(
                         isRefreshing = false,
                         gold = prices.quoteFor(MetalType.GOLD),
-                        silver = prices.quoteFor(MetalType.SILVER)
+                        silver = prices.quoteFor(MetalType.SILVER),
+                        isOffline = report.isOffline,
+                        providers = if (report.providers.isNotEmpty()) {
+                            report.providers
+                        } else {
+                            state.providers
+                        },
+                        lastUpdatedMillis = report.lastUpdatedMillis
+                            ?: state.lastUpdatedMillis
                     )
                 }
             }
@@ -157,6 +161,17 @@ class DashboardViewModel(
             MetalQuoteUiState.Available(price)
         } else {
             MetalQuoteUiState.Unavailable
+        }
+    }
+
+    companion object {
+        fun factory(container: AppContainer): ViewModelProvider.Factory = viewModelFactory {
+            initializer {
+                DashboardViewModel(
+                    priceRepository = container.marketPriceRepository,
+                    portfolioRepository = container.portfolioRepository
+                )
+            }
         }
     }
 }

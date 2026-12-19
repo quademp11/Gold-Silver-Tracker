@@ -17,7 +17,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Surface
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -79,11 +82,20 @@ fun PurchaseFormRoute(
     )
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val savedMessage = stringResource(id = R.string.purchase_saved)
+    val savedMessage = stringResource(
+        id = if (uiState.isEditMode) R.string.purchase_updated else R.string.purchase_saved
+    )
+    val deletedMessage = stringResource(id = R.string.purchase_deleted)
 
     LaunchedEffect(uiState.isSaved) {
         if (uiState.isSaved) {
             Toast.makeText(context, savedMessage, Toast.LENGTH_SHORT).show()
+            onDone()
+        }
+    }
+    LaunchedEffect(uiState.isDeleted) {
+        if (uiState.isDeleted) {
+            Toast.makeText(context, deletedMessage, Toast.LENGTH_SHORT).show()
             onDone()
         }
     }
@@ -99,7 +111,9 @@ fun PurchaseFormRoute(
         onCurrencyChange = viewModel::onCurrencyChange,
         onDateChange = viewModel::onDateChange,
         onSave = viewModel::save,
-        onDelete = viewModel::delete
+        onDelete = viewModel::delete,
+        onSaveBlockedDismissed = viewModel::onSaveBlockedDismissed,
+        onDeleteBlockedDismissed = viewModel::onDeleteBlockedDismissed
     )
 }
 
@@ -116,9 +130,12 @@ fun PurchaseFormScreen(
     onDateChange: (Long) -> Unit,
     onSave: () -> Unit,
     onDelete: () -> Unit,
+    onSaveBlockedDismissed: () -> Unit = {},
+    onDeleteBlockedDismissed: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var showDatePicker by remember { mutableStateOf(false) }
+    var showDeleteConfirm by remember { mutableStateOf(false) }
 
     Column(
         modifier = modifier
@@ -166,6 +183,21 @@ fun PurchaseFormScreen(
                     .padding(horizontal = 18.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
+                if (uiState.isEditMode) {
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = stringResource(id = R.string.purchase_edit_banner),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.padding(12.dp)
+                        )
+                    }
+                }
+
                 FormSection(title = stringResource(id = R.string.purchase_metal)) {
                     SegmentedPills(
                         options = listOf(MetalType.GOLD, MetalType.SILVER),
@@ -345,18 +377,26 @@ fun PurchaseFormScreen(
                             color = MaterialTheme.colorScheme.onPrimary
                         )
                     } else {
-                        Text(text = stringResource(id = R.string.action_save))
+                        Text(
+                            text = stringResource(
+                                id = if (uiState.isEditMode) {
+                                    R.string.purchase_save_changes
+                                } else {
+                                    R.string.action_save
+                                }
+                            )
+                        )
                     }
                 }
 
                 if (uiState.isEditMode) {
                     TextButton(
-                        onClick = onDelete,
+                        onClick = { showDeleteConfirm = true },
                         enabled = !uiState.isSaving,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = stringResource(id = R.string.action_delete),
+                            text = stringResource(id = R.string.purchase_detail_delete),
                             color = MaterialTheme.colorScheme.error
                         )
                     }
@@ -374,6 +414,55 @@ fun PurchaseFormScreen(
             onDateSelected = {
                 onDateChange(it)
                 showDatePicker = false
+            }
+        )
+    }
+
+    if (showDeleteConfirm) {
+        AlertDialog(
+            onDismissRequest = { showDeleteConfirm = false },
+            title = { Text(text = stringResource(id = R.string.transaction_delete_title)) },
+            text = { Text(text = stringResource(id = R.string.transaction_delete_body)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showDeleteConfirm = false
+                        onDelete()
+                    }
+                ) {
+                    Text(text = stringResource(id = R.string.action_delete_purchase))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteConfirm = false }) {
+                    Text(text = stringResource(id = R.string.action_cancel))
+                }
+            }
+        )
+    }
+
+    if (uiState.deleteBlocked) {
+        AlertDialog(
+            onDismissRequest = onDeleteBlockedDismissed,
+            title = { Text(text = stringResource(id = R.string.purchase_delete_blocked_title)) },
+            text = { Text(text = stringResource(id = R.string.purchase_delete_blocked_body)) },
+            confirmButton = {
+                TextButton(onClick = onDeleteBlockedDismissed) {
+                    Text(text = stringResource(id = R.string.action_got_it))
+                }
+            }
+        )
+    }
+
+    if (uiState.saveBlocked) {
+        AlertDialog(
+            onDismissRequest = onSaveBlockedDismissed,
+            title = { Text(text = stringResource(id = R.string.purchase_edit_blocked_title)) },
+            text = { Text(text = stringResource(id = R.string.purchase_edit_blocked_body)) },
+            confirmButton = {
+                TextButton(onClick = onSaveBlockedDismissed) {
+                    Text(text = stringResource(id = R.string.action_got_it))
+                }
             }
         )
     }

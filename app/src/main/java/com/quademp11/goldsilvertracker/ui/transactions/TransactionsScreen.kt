@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -29,6 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,8 +38,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import android.widget.Toast
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -63,6 +67,7 @@ import com.quademp11.goldsilvertracker.ui.theme.TestTags
 @Composable
 fun TransactionsRoute(
     onAddPurchase: () -> Unit,
+    onOpenPurchase: (Long) -> Unit,
     onEditPurchase: (Long) -> Unit,
     onAddSale: () -> Unit,
     onEditSale: (Long) -> Unit
@@ -71,17 +76,28 @@ fun TransactionsRoute(
     val viewModel: TransactionsViewModel =
         viewModel(factory = TransactionsViewModel.factory(container))
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val deletedMessage = stringResource(id = R.string.purchase_deleted)
+
+    LaunchedEffect(uiState.deleteSucceeded) {
+        if (uiState.deleteSucceeded) {
+            Toast.makeText(context, deletedMessage, Toast.LENGTH_SHORT).show()
+            viewModel.onDeleteSuccessShown()
+        }
+    }
 
     TransactionsScreen(
         uiState = uiState,
         onTabChange = viewModel::onTabChange,
         onAddPurchase = onAddPurchase,
+        onOpenPurchase = onOpenPurchase,
         onEditPurchase = onEditPurchase,
         onAddSale = onAddSale,
         onEditSale = onEditSale,
         onDeletePurchase = viewModel::onDeletePurchase,
         onDeleteSale = viewModel::onDeleteSale,
-        onDeleteErrorShown = viewModel::onDeleteErrorShown
+        onDeleteErrorShown = viewModel::onDeleteErrorShown,
+        onDeleteBlockedShown = viewModel::onDeleteBlockedShown
     )
 }
 
@@ -90,12 +106,14 @@ fun TransactionsScreen(
     uiState: TransactionsUiState,
     onTabChange: (TransactionsTab) -> Unit,
     onAddPurchase: () -> Unit,
+    onOpenPurchase: (Long) -> Unit,
     onEditPurchase: (Long) -> Unit,
     onAddSale: () -> Unit,
     onEditSale: (Long) -> Unit,
     onDeletePurchase: (Long) -> Unit,
     onDeleteSale: (Long) -> Unit,
     onDeleteErrorShown: () -> Unit,
+    onDeleteBlockedShown: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var pendingPurchaseDelete by remember { mutableStateOf<Purchase?>(null) }
@@ -197,7 +215,8 @@ fun TransactionsScreen(
                     items(items = uiState.purchases, key = { it.id }) { purchase ->
                         PurchaseRow(
                             purchase = purchase,
-                            onClick = { onEditPurchase(purchase.id) },
+                            onClick = { onOpenPurchase(purchase.id) },
+                            onEdit = { onEditPurchase(purchase.id) },
                             onDelete = { pendingPurchaseDelete = purchase }
                         )
                     }
@@ -259,7 +278,7 @@ fun TransactionsScreen(
                         pendingPurchaseDelete = null
                     }
                 ) {
-                    Text(text = stringResource(id = R.string.action_delete))
+                    Text(text = stringResource(id = R.string.action_delete_purchase))
                 }
             },
             dismissButton = {
@@ -296,10 +315,23 @@ fun TransactionsScreen(
     if (uiState.deleteFailed) {
         AlertDialog(
             onDismissRequest = onDeleteErrorShown,
-            title = { Text(text = stringResource(id = R.string.transactions_load_error)) },
+            title = { Text(text = stringResource(id = R.string.purchase_delete_error)) },
             confirmButton = {
                 TextButton(onClick = onDeleteErrorShown) {
-                    Text(text = stringResource(id = R.string.action_retry))
+                    Text(text = stringResource(id = R.string.action_got_it))
+                }
+            }
+        )
+    }
+
+    if (uiState.deleteBlocked) {
+        AlertDialog(
+            onDismissRequest = onDeleteBlockedShown,
+            title = { Text(text = stringResource(id = R.string.purchase_delete_blocked_title)) },
+            text = { Text(text = stringResource(id = R.string.purchase_delete_blocked_body)) },
+            confirmButton = {
+                TextButton(onClick = onDeleteBlockedShown) {
+                    Text(text = stringResource(id = R.string.action_got_it))
                 }
             }
         )
@@ -310,6 +342,7 @@ fun TransactionsScreen(
 private fun PurchaseRow(
     purchase: Purchase,
     onClick: () -> Unit,
+    onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
     val isGold = purchase.metal == MetalType.GOLD
@@ -322,8 +355,10 @@ private fun PurchaseRow(
         dateEpochDay = purchase.purchaseDateEpochDay,
         notes = purchase.notes,
         amount = PriceFormatter.formatAmount(purchase.totalCost, purchase.currency.code),
+        editLabel = stringResource(id = R.string.transaction_edit),
         deleteLabel = stringResource(id = R.string.transaction_delete),
         onClick = onClick,
+        onEdit = onEdit,
         onDelete = onDelete
     )
 }
@@ -359,7 +394,9 @@ private fun TransactionRow(
     amount: String,
     deleteLabel: String,
     onClick: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    editLabel: String? = null,
+    onEdit: (() -> Unit)? = null
 ) {
     val colors = AppThemeColors
     val accent = if (isGold) colors.gold else colors.silver
@@ -416,13 +453,25 @@ private fun TransactionRow(
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                IconButton(onClick = onDelete) {
-                    Icon(
-                        imageVector = Icons.Outlined.Delete,
-                        contentDescription = deleteLabel,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp)
-                    )
+                Row {
+                    if (onEdit != null) {
+                        IconButton(onClick = onEdit) {
+                            Icon(
+                                imageVector = Icons.Outlined.Edit,
+                                contentDescription = editLabel,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
+                    IconButton(onClick = onDelete) {
+                        Icon(
+                            imageVector = Icons.Outlined.Delete,
+                            contentDescription = deleteLabel,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
                 }
             }
         }

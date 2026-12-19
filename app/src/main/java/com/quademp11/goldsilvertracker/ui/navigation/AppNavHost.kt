@@ -15,6 +15,7 @@ import com.quademp11.goldsilvertracker.R
 import com.quademp11.goldsilvertracker.ui.components.PlaceholderScreen
 import com.quademp11.goldsilvertracker.ui.dashboard.DashboardRoute
 import com.quademp11.goldsilvertracker.ui.portfolio.PortfolioRoute
+import com.quademp11.goldsilvertracker.ui.purchase.PurchaseDetailRoute
 import com.quademp11.goldsilvertracker.ui.purchase.PurchaseFormRoute
 import com.quademp11.goldsilvertracker.ui.sale.SaleFormRoute
 import com.quademp11.goldsilvertracker.ui.theme.TestTags
@@ -48,7 +49,8 @@ fun AppNavHost(
         composable(AppDestination.TRANSACTIONS.route) {
             TransactionsRoute(
                 onAddPurchase = { navController.navigate(AppRoutes.PURCHASE_NEW) },
-                onEditPurchase = { id -> navController.navigate(AppRoutes.purchase(id)) },
+                onOpenPurchase = { id -> navController.navigate(AppRoutes.purchase(id)) },
+                onEditPurchase = { id -> navController.navigate(AppRoutes.purchaseEdit(id)) },
                 onAddSale = { navController.navigate(AppRoutes.SALE_NEW) },
                 onEditSale = { id -> navController.navigate(AppRoutes.sale(id)) }
             )
@@ -61,6 +63,20 @@ fun AppNavHost(
         }
         composable(
             route = AppRoutes.PURCHASE_PATTERN,
+            arguments = listOf(
+                navArgument(AppRoutes.PURCHASE_ID_ARG) { type = NavType.LongType }
+            )
+        ) { entry ->
+            val purchaseId = entry.arguments?.getLong(AppRoutes.PURCHASE_ID_ARG) ?: 0L
+            PurchaseDetailRoute(
+                purchaseId = purchaseId,
+                onBack = { navController.popBackStack() },
+                onEdit = { id -> navController.navigate(AppRoutes.purchaseEdit(id)) },
+                onDeleted = { navController.popBackStack() }
+            )
+        }
+        composable(
+            route = AppRoutes.PURCHASE_EDIT_PATTERN,
             arguments = listOf(
                 navArgument(AppRoutes.PURCHASE_ID_ARG) { type = NavType.LongType }
             )

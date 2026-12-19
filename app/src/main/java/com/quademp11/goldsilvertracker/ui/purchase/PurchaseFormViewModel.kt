@@ -10,11 +10,14 @@ import com.quademp11.goldsilvertracker.data.model.Currency
 import com.quademp11.goldsilvertracker.data.model.GoldPurity
 import com.quademp11.goldsilvertracker.data.model.MetalType
 import com.quademp11.goldsilvertracker.data.model.Purchase
+import com.quademp11.goldsilvertracker.data.model.Sale
 import com.quademp11.goldsilvertracker.data.model.WeightUnit
 import com.quademp11.goldsilvertracker.data.repository.PurchaseRepository
+import com.quademp11.goldsilvertracker.data.repository.SaleRepository
 import com.quademp11.goldsilvertracker.domain.PurchaseError
 import com.quademp11.goldsilvertracker.domain.PurchaseField
 import com.quademp11.goldsilvertracker.domain.PurchaseFormInput
+import com.quademp11.goldsilvertracker.domain.PurchaseSafety
 import com.quademp11.goldsilvertracker.domain.PurchaseValidator
 import com.quademp11.goldsilvertracker.ui.format.DateUtils
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,16 +47,22 @@ data class PurchaseFormUiState(
     val draft: Purchase? = null,
     val isSaving: Boolean = false,
     val saveError: Boolean = false,
-    val isSaved: Boolean = false
+    val saveBlocked: Boolean = false,
+    val deleteBlocked: Boolean = false,
+    val isSaved: Boolean = false,
+    val isDeleted: Boolean = false
 )
 
 class PurchaseFormViewModel(
     private val purchaseRepository: PurchaseRepository,
+    private val saleRepository: SaleRepository,
     private val purchaseId: Long
 ) : ViewModel() {
 
     private val today = DateUtils.todayEpochDay()
     private var existingCreatedAt: Long? = null
+    private var purchases: List<Purchase> = emptyList()
+    private var sales: List<Sale> = emptyList()
 
     private val _uiState = MutableStateFlow(
         PurchaseFormUiState(
@@ -65,8 +74,22 @@ class PurchaseFormViewModel(
     val uiState: StateFlow<PurchaseFormUiState> = _uiState.asStateFlow()
 
     init {
+        observeHoldings()
         if (purchaseId > 0) {
             loadPurchase()
+        }
+    }
+
+    private fun observeHoldings() {
+        viewModelScope.launch {
+            purchaseRepository.observePurchases().collect { list ->
+                purchases = list
+            }
+        }
+        viewModelScope.launch {
+            saleRepository.observeSales().collect { list ->
+                sales = list
+            }
         }
     }
 
@@ -133,11 +156,20 @@ class PurchaseFormViewModel(
             updatedAt = System.currentTimeMillis()
         )
 
+        if (purchaseId > 0) {
+            val check = PurchaseSafety.checkUpdate(purchase, purchases, sales)
+            if (!check.isSafe) {
+                _uiState.update { it.copy(saveBlocked = true, draft = purchase) }
+                return
+            }
+        }
+
         viewModelScope.launch {
             _uiState.update {
                 it.copy(
                     isSaving = true,
                     saveError = false,
+                    saveBlocked = false,
                     errors = emptyMap(),
                     draft = purchase
                 )
@@ -158,16 +190,34 @@ class PurchaseFormViewModel(
 
     fun delete() {
         if (purchaseId <= 0) return
+        val existing = purchases.firstOrNull { it.id == purchaseId }
+        if (existing != null) {
+            val check = PurchaseSafety.checkDelete(existing, purchases, sales)
+            if (!check.isSafe) {
+                _uiState.update { it.copy(deleteBlocked = true) }
+                return
+            }
+        }
         viewModelScope.launch {
-            _uiState.update { it.copy(isSaving = true, saveError = false) }
+            _uiState.update { it.copy(isSaving = true, saveError = false, deleteBlocked = false) }
             runCatching { purchaseRepository.delete(purchaseId) }
-                .onSuccess { _uiState.update { it.copy(isSaving = false, isSaved = true) } }
+                .onSuccess { _uiState.update { it.copy(isSaving = false, isDeleted = true) } }
                 .onFailure { _uiState.update { it.copy(isSaving = false, saveError = true) } }
         }
     }
 
+    fun onSaveBlockedDismissed() {
+        _uiState.update { it.copy(saveBlocked = false) }
+    }
+
+    fun onDeleteBlockedDismissed() {
+        _uiState.update { it.copy(deleteBlocked = false) }
+    }
+
     private fun updateState(transform: (PurchaseFormUiState) -> PurchaseFormUiState) {
-        _uiState.update(transform)
+        _uiState.update { state ->
+            transform(state).copy(saveBlocked = false)
+        }
         refreshPreview()
     }
 
@@ -181,7 +231,11 @@ class PurchaseFormViewModel(
         fun factory(container: AppContainer, purchaseId: Long): ViewModelProvider.Factory =
             viewModelFactory {
                 initializer {
-                    PurchaseFormViewModel(container.purchaseRepository, purchaseId)
+                    PurchaseFormViewModel(
+                        purchaseRepository = container.purchaseRepository,
+                        saleRepository = container.saleRepository,
+                        purchaseId = purchaseId
+                    )
                 }
             }
     }

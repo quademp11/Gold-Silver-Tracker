@@ -10,6 +10,7 @@ import com.quademp11.goldsilvertracker.data.model.Purchase
 import com.quademp11.goldsilvertracker.data.model.Sale
 import com.quademp11.goldsilvertracker.data.repository.PurchaseRepository
 import com.quademp11.goldsilvertracker.data.repository.SaleRepository
+import com.quademp11.goldsilvertracker.domain.PurchaseSafety
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,7 +28,9 @@ data class TransactionsUiState(
     val purchases: List<Purchase> = emptyList(),
     val sales: List<Sale> = emptyList(),
     val hasError: Boolean = false,
-    val deleteFailed: Boolean = false
+    val deleteFailed: Boolean = false,
+    val deleteBlocked: Boolean = false,
+    val deleteSucceeded: Boolean = false
 )
 
 /** Keeps purchase history and sale history apart. */
@@ -68,8 +71,18 @@ class TransactionsViewModel(
     }
 
     fun onDeletePurchase(purchaseId: Long) {
+        val current = _uiState.value
+        val purchase = current.purchases.firstOrNull { it.id == purchaseId } ?: return
+        val check = PurchaseSafety.checkDelete(purchase, current.purchases, current.sales)
+        if (!check.isSafe) {
+            _uiState.update { it.copy(deleteBlocked = true) }
+            return
+        }
         viewModelScope.launch {
             runCatching { purchaseRepository.delete(purchaseId) }
+                .onSuccess {
+                    _uiState.update { state -> state.copy(deleteSucceeded = true) }
+                }
                 .onFailure {
                     _uiState.update { state -> state.copy(deleteFailed = true) }
                 }
@@ -87,6 +100,14 @@ class TransactionsViewModel(
 
     fun onDeleteErrorShown() {
         _uiState.update { it.copy(deleteFailed = false) }
+    }
+
+    fun onDeleteBlockedShown() {
+        _uiState.update { it.copy(deleteBlocked = false) }
+    }
+
+    fun onDeleteSuccessShown() {
+        _uiState.update { it.copy(deleteSucceeded = false) }
     }
 
     companion object {

@@ -107,10 +107,26 @@
     <string name="transactions_empty_action">Add your first purchase</string>
     <string name="transactions_loading">Loading transactions…</string>
     <string name="transactions_load_error">Could not load transactions.</string>
-    <string name="transaction_delete_title">Delete this purchase?</string>
-    <string name="transaction_delete_body">This purchase will be removed permanently. Your other records stay.</string>
+    <string name="transaction_delete_title">Delete purchase?</string>
+    <string name="transaction_delete_body">Are you sure you want to delete this purchase?</string>
+    <string name="action_delete_purchase">Delete Purchase</string>
     <string name="transaction_edit">Edit purchase</string>
     <string name="transaction_delete">Delete purchase</string>
+    <string name="purchase_detail_title">Purchase details</string>
+    <string name="purchase_detail_edit">Edit purchase</string>
+    <string name="purchase_detail_delete">Delete purchase</string>
+    <string name="purchase_detail_total_amount">Total purchase amount</string>
+    <string name="purchase_detail_quantity_unit">Quantity and unit</string>
+    <string name="purchase_detail_rate">Purchase rate</string>
+    <string name="purchase_deleted">Purchase deleted</string>
+    <string name="purchase_updated">Purchase updated</string>
+    <string name="purchase_delete_error">Could not delete purchase. Try again.</string>
+    <string name="purchase_delete_blocked_title">Cannot delete purchase</string>
+    <string name="purchase_delete_blocked_body">This purchase is used by recorded sales. Deleting it would make your sale history incorrect. Edit or delete the related sale first, or keep this purchase.</string>
+    <string name="purchase_edit_blocked_title">Cannot save changes</string>
+    <string name="purchase_edit_blocked_body">This change would make your recorded sales larger than your holdings. Edit the related sale first, or keep enough weight in this purchase.</string>
+    <string name="purchase_edit_banner">Editing an existing purchase. Your original purchase ID stays the same.</string>
+    <string name="purchase_save_changes">Save changes</string>
 
     <!-- Purchase form -->
     <string name="purchase_add_title">Add purchase</string>

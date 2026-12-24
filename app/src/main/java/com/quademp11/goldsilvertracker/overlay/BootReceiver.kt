@@ -6,8 +6,12 @@ import android.content.Intent
 
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
-            if (OverlayPrefs.isEnabled(context) && OverlayController.hasPermission(context)) {
+        val action = intent.action
+        if (action == Intent.ACTION_BOOT_COMPLETED || action == Intent.ACTION_MY_PACKAGE_REPLACED) {
+            if (OverlayPrefs.isEnabled(context) &&
+                OverlayPrefs.mode(context) != OverlayMode.OFF &&
+                OverlayController.hasPermission(context)
+            ) {
                 OverlayController.start(context)
             }
         }

@@ -14,6 +14,9 @@ interface MarketPriceDao {
     @Query("SELECT * FROM market_prices WHERE market = :market ORDER BY cachedAtEpochMillis DESC")
     suspend fun getAllForMarket(market: String): List<MarketPriceEntity>
 
+    @Query("SELECT * FROM market_prices WHERE market = :market ORDER BY cachedAtEpochMillis DESC")
+    fun observeForMarket(market: String): Flow<List<MarketPriceEntity>>
+
     @Insert
     suspend fun insert(entity: MarketPriceEntity): Long
 

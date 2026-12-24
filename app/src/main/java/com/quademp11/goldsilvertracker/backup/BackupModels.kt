@@ -14,7 +14,10 @@ data class OverlayBackup(
     val showGold: Boolean = true,
     val showSilver: Boolean = true,
     val showPortfolio: Boolean = true,
-    val showPl: Boolean = true
+    val showPl: Boolean = true,
+    val defaultExpanded: Boolean = false,
+    val market: String = "PAKISTAN_LOCAL",
+    val displayCurrency: String = "PKR"
 )
 
 data class BackupData(

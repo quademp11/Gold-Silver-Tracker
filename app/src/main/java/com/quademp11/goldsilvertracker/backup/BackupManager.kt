@@ -33,7 +33,10 @@ class BackupManager(private val container: AppContainer) {
             showGold = OverlayPrefs.showGold(ctx),
             showSilver = OverlayPrefs.showSilver(ctx),
             showPortfolio = OverlayPrefs.showPortfolio(ctx),
-            showPl = OverlayPrefs.showPl(ctx)
+            showPl = OverlayPrefs.showPl(ctx),
+            defaultExpanded = OverlayPrefs.defaultExpanded(ctx),
+            market = OverlayPrefs.market(ctx).name,
+            displayCurrency = OverlayPrefs.displayCurrency(ctx).name
         )
         return BackupData(
             schemaVersion = 1,
@@ -118,6 +121,13 @@ class BackupManager(private val container: AppContainer) {
                 OverlayPrefs.setShowSilver(ctx, data.overlay.showSilver)
                 OverlayPrefs.setShowPortfolio(ctx, data.overlay.showPortfolio)
                 OverlayPrefs.setShowPl(ctx, data.overlay.showPl)
+                OverlayPrefs.setDefaultExpanded(ctx, data.overlay.defaultExpanded)
+                runCatching {
+                    com.quademp11.goldsilvertracker.data.model.Market.valueOf(data.overlay.market)
+                }.getOrNull()?.let { OverlayPrefs.setMarket(ctx, it) }
+                runCatching {
+                    com.quademp11.goldsilvertracker.data.model.Currency.valueOf(data.overlay.displayCurrency)
+                }.getOrNull()?.let { OverlayPrefs.setDisplayCurrency(ctx, it) }
             }
             Result.success(Unit)
         } catch (e: Exception) {

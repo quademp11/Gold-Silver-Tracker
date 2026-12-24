@@ -3,15 +3,47 @@
     android:id="@+id/bubble_root"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    android:background="@android:color/transparent">
+    android:background="@android:color/transparent"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:padding="6dp">
+
+    <ImageView
+        android:id="@+id/bubble_icon"
+        android:layout_width="58dp"
+        android:layout_height="58dp"
+        android:background="@drawable/bg_bubble"
+        android:contentDescription="@string/overlay_bubble_description"
+        android:elevation="8dp"
+        android:padding="12dp"
+        android:src="@drawable/ic_brand_mark" />
+
+    <View
+        android:id="@+id/bubble_status_dot"
+        android:layout_width="10dp"
+        android:layout_height="10dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="4dp"
+        android:layout_marginEnd="4dp"
+        android:background="@drawable/bg_dot"
+        android:elevation="10dp" />
 
     <TextView
-        android:id="@+id/bubble_text"
+        android:id="@+id/bubble_pl"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:padding="12dp"
-        android:text="Au/Ag"
-        android:textColor="#FFFFFF"
-        android:textSize="12sp"
-        android:background="#CC1F2937" />
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="0dp"
+        android:background="@drawable/bg_bubble_indicator"
+        android:ellipsize="end"
+        android:fontFeatureSettings="tnum"
+        android:maxLines="1"
+        android:paddingStart="7dp"
+        android:paddingTop="1.5dp"
+        android:paddingEnd="7dp"
+        android:paddingBottom="1.5dp"
+        android:text="@string/overlay_placeholder"
+        android:textColor="@color/brand_ivory"
+        android:textSize="9sp"
+        android:textStyle="bold" />
 </FrameLayout>

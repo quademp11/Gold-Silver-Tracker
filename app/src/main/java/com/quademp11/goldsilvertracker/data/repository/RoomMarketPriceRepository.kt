@@ -23,6 +23,8 @@ import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import javax.net.ssl.SSLException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
 class RoomMarketPriceRepository(
@@ -39,6 +41,11 @@ class RoomMarketPriceRepository(
             readCache(market.name)
         }
     }
+
+    override fun observeCachedPrices(market: Market): Flow<List<MetalPrice>> =
+        marketPriceDao.observeForMarket(market.name).map { entities ->
+            entities.map { it.toDomain() }.distinctBy { it.metal }
+        }
 
     override suspend fun getPrices(market: Market): List<MetalPrice> {
         return withContext(Dispatchers.IO) {
@@ -109,7 +116,8 @@ class RoomMarketPriceRepository(
                 prices = prices,
                 providers = providers,
                 isOffline = false,
-                lastUpdatedMillis = lastUpdated
+                lastUpdatedMillis = lastUpdated,
+                exchangeRate = exchange.getOrNull()
             )
         }
     }

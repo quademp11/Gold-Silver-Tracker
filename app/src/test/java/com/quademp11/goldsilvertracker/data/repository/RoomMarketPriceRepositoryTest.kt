@@ -28,6 +28,8 @@ class RoomMarketPriceRepositoryTest {
                 .maxByOrNull { it.cachedAtEpochMillis }
         override suspend fun getAllForMarket(market: String): List<MarketPriceEntity> =
             rows.filter { it.market == market }.sortedByDescending { it.cachedAtEpochMillis }
+        override fun observeForMarket(market: String): Flow<List<MarketPriceEntity>> =
+            flowOf(rows.filter { it.market == market }.sortedByDescending { it.cachedAtEpochMillis })
         override suspend fun insert(entity: MarketPriceEntity): Long {
             rows.add(entity); return rows.size.toLong()
         }

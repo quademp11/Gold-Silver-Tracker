@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand_emerald">#06291D</color>
+    <color name="brand_dark_green">#102F25</color>
+    <color name="brand_gold">#D5A936</color>
+    <color name="brand_light_gold">#F5C84C</color>
+    <color name="brand_silver">#C8D0D5</color>
+    <color name="brand_silver_muted">#99C8D0D5</color>
+    <color name="brand_ivory">#F5F1E7</color>
+    <color name="brand_profit">#20B875</color>
+    <color name="brand_loss">#D95757</color>
+    <color name="brand_gold_divider">#26D5A936</color>
+</resources>

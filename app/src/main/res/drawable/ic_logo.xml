@@ -1,10 +1,75 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="96dp"
-    android:height="96dp"
-    android:viewportWidth="96"
-    android:viewportHeight="96">
-    <path android:fillColor="#06291D" android:pathData="M0,0h96v96h-96z" />
-    <path android:fillColor="#D5A936" android:pathData="M22,68 L38,42 L50,54 L74,24 L74,32 L50,62 L38,50 L26,72 Z" />
-    <path android:fillColor="#C8D0D5" android:pathData="M18,78 h22 v7 h-22 z" />
-    <path android:fillColor="#D5A936" android:pathData="M52,72 h24 v12 h-24 z" />
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Emerald badge -->
+    <path android:pathData="M26,4 L82,4 Q104,4 104,26 L104,82 Q104,104 82,104 L26,104 Q4,104 4,82 L4,26 Q4,4 26,4 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="8"
+                android:startY="6"
+                android:endX="100"
+                android:endY="102"
+                android:startColor="#0E3A2C"
+                android:centerColor="#072C20"
+                android:endColor="#041C14" />
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M26,5.4 L82,5.4 Q102.6,5.4 102.6,26 L102.6,82 Q102.6,102.6 82,102.6 L26,102.6 Q5.4,102.6 5.4,82 L5.4,26 Q5.4,5.4 26,5.4 Z"
+        android:strokeColor="#66D5A936"
+        android:strokeWidth="1.4" />
+    <!-- Rising growth arrow -->
+    <path
+        android:pathData="M35,49 L47,38.5 L56,45 L70,32"
+        android:strokeColor="#F5C84C"
+        android:strokeWidth="4.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="#F5C84C"
+        android:pathData="M73,29 L60.5,30.5 L69.5,40.5 Z" />
+    <!-- Silver bullion bar -->
+    <path
+        android:fillColor="#EDF2F5"
+        android:pathData="M31,57 L52,57 L55,61 L28,61 Z" />
+    <path android:pathData="M28,61 L55,61 L57,72 L27,72 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="27"
+                android:startY="61"
+                android:endX="57"
+                android:endY="72"
+                android:startColor="#F2F5F7"
+                android:centerColor="#C8D0D5"
+                android:endColor="#8E9BA4" />
+        </aapt:attr>
+    </path>
+    <path
+        android:fillColor="#59FFFFFF"
+        android:pathData="M31,63.5 L34,63.5 L32,70.5 L29,70.5 Z" />
+    <!-- Gold bullion bar -->
+    <path
+        android:fillColor="#FCE38F"
+        android:pathData="M46,57 L71,57 L75,62 L42,62 Z" />
+    <path android:pathData="M42,62 L75,62 L77,72 L40,72 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="40"
+                android:startY="62"
+                android:endX="77"
+                android:endY="72"
+                android:startColor="#F9DD86"
+                android:centerColor="#D5A936"
+                android:endColor="#A87D1F" />
+        </aapt:attr>
+    </path>
+    <path
+        android:fillColor="#4DFFFFFF"
+        android:pathData="M45,64.5 L48,64.5 L46,70 L43,70 Z" />
 </vector>

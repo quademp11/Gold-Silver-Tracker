@@ -1,6 +1,8 @@
 package com.quademp11.goldsilvertracker.ui.dashboard.components
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,11 +20,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.quademp11.goldsilvertracker.R
+import com.quademp11.goldsilvertracker.ui.theme.EmeraldPrimary
+import com.quademp11.goldsilvertracker.ui.theme.EmeraldSecondary
+import com.quademp11.goldsilvertracker.ui.theme.MetallicGold
 
 /** Header of the dashboard: brand mark, app name and a refresh action. */
 @Composable
@@ -39,18 +43,14 @@ fun DashboardHeader(
             modifier = Modifier
                 .size(46.dp)
                 .clip(RoundedCornerShape(15.dp))
-                .background(
-                    Brush.linearGradient(
-                        listOf(Color(0xFFF0D387), Color(0xFFB08D2B))
-                    )
-                ),
+                .background(Brush.linearGradient(listOf(EmeraldSecondary, EmeraldPrimary)))
+                .border(1.dp, MetallicGold.copy(alpha = 0.55f), RoundedCornerShape(15.dp)),
             contentAlignment = Alignment.Center
         ) {
-            Text(
-                text = "Au",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF231A00)
+            Image(
+                painter = painterResource(id = R.drawable.ic_brand_mark),
+                contentDescription = null,
+                modifier = Modifier.size(34.dp)
             )
         }
         Box(modifier = Modifier.size(12.dp))

@@ -202,6 +202,43 @@
     <string name="form_error_holdings">More than your available holdings</string>
     <string name="form_error_fees_high">Fees cannot be more than the gross amount</string>
 
+    <!-- Floating overlay -->
+    <string name="overlay_brand_title">Gold &amp; Silver Tracker</string>
+    <string name="overlay_bubble_description">Gold &amp; Silver Tracker floating dashboard. Tap to expand, drag to move.</string>
+    <string name="overlay_placeholder">\u2014</string>
+    <string name="overlay_status_live">Live</string>
+    <string name="overlay_status_cached">Cached</string>
+    <string name="overlay_status_offline">Offline</string>
+    <string name="overlay_status_unavailable">Rate unavailable</string>
+    <string name="overlay_rate_unavailable">Rate unavailable</string>
+    <string name="overlay_no_saved_rates">No saved rates</string>
+    <string name="overlay_portfolio_value">Portfolio value</string>
+    <string name="overlay_total_investment">Total investment</string>
+    <string name="overlay_profit_loss">Profit / Loss</string>
+    <string name="overlay_rate_per_tola">Rate / tola</string>
+    <string name="overlay_market_value">Market value</string>
+    <string name="overlay_mixed_currency_note">Other currency not converted: no exchange rate.</string>
+    <string name="overlay_gold">Gold</string>
+    <string name="overlay_silver">Silver</string>
+    <string name="overlay_market">Market</string>
+    <string name="overlay_market_local">Pakistan Local</string>
+    <string name="overlay_market_international">International</string>
+    <string name="overlay_gold_rate">Gold rate</string>
+    <string name="overlay_silver_rate">Silver rate</string>
+    <string name="overlay_refresh">Refresh</string>
+    <string name="overlay_refreshing">Refreshing\u2026</string>
+    <string name="overlay_open_app">Open app</string>
+    <string name="overlay_minimize">Minimize overlay</string>
+    <string name="overlay_close">Close overlay</string>
+    <string name="overlay_hidden_hint">Overlay hidden. Turn it on in Settings.</string>
+    <string name="overlay_notif_channel">Floating dashboard</string>
+    <string name="overlay_notif_channel_desc">Keeps the floating portfolio dashboard above other apps.</string>
+    <string name="overlay_notif_title">Gold &amp; Silver Tracker</string>
+    <string name="overlay_notif_text">Floating dashboard is running</string>
+    <string name="overlay_notif_hide">Hide</string>
+    <string name="currency_pkr">PKR</string>
+    <string name="currency_usd">USD</string>
+
     <!-- Later-phase screens -->
     <string name="phase_two_label">Phase 3</string>
     <string name="alerts_title">Alerts</string>
